@@ -167,7 +167,7 @@ The README will state which mode the live demo and video use, and which services
 | Assistant cannot be created | Check the catalogue now; fall back as above |
 | Orchestrate trial lasts 30 days | Start it only when Phases 1 and 2 work, and do Phases 3 and 4 inside the window. Save screenshots, exports and video |
 | IBM's cloud cannot reach `localhost` | Deploy the backend at the end of Phase 1 instead of waiting for Phase 7 |
-| Render's free service sleeps after 15 idle minutes and takes about a minute to wake, longer than the 40-second tool timeout | Wake it before demos, or use a paid plan while recording |
+| Render's free service sleeps after 15 idle minutes and takes about a minute to wake, longer than the 40-second Orchestrate and 48-second Assistant limits | An uptime monitor keeps it awake; use a paid plan if that proves unreliable |
 | Render deletes free databases about 30 days after creation, plus a 14-day grace period | Host PostgreSQL on Neon's free plan instead |
 | Free tier: 300,000 tokens a month, 2 requests a second | Queue requests, cache evaluation responses, log token use |
 | Orchestrate's command-line kit needs Python 3.11 | Use the web interface for import. If it cannot do the import, installing the kit is your decision; no Python enters the repo |

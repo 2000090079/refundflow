@@ -11,7 +11,7 @@ A small e-commerce company handles refund requests by hand. RefundFlow is design
 | Phase | State |
 |---|---|
 | 0. Design | Done |
-| 1. Backend API, policy rules, approval gate | Done, runs locally; not deployed yet |
+| 1. Backend API, policy rules, approval gate | Done, [live](https://refundflow-watsonx-api.onrender.com/health) |
 | 2. watsonx.ai | Not started |
 | 3. watsonx Assistant | Not started |
 | 4. watsonx Orchestrate | Not started |
@@ -45,6 +45,7 @@ Run the tests with `npm test`. They need the database running and use a separate
 
 - [Process maps](docs/process-maps.md): how refunds work today and how they will work
 - [Architecture](docs/architecture.md): which IBM service does what, safety controls, and fallbacks
+- [Cloud setup](docs/setup.md): hosting the backend and database
 - [IBM Cloud setup](docs/ibm-setup.md): accounts, plans and environment variables
 - [Refund policy](policy.md): the rules the backend applies
 
