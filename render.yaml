@@ -1,15 +1,20 @@
-# Render blueprint for the API. The database is hosted separately (see README).
+# Render Blueprint for the API. The database is hosted on Neon.
+# Values marked sync: false are typed into Render's dashboard, never stored here.
 services:
   - type: web
     name: refundflow-api
-    runtime: docker
-    rootDir: backend
+    runtime: node
+    region: singapore
     plan: free
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: npm run migrate && npm start
     healthCheckPath: /health
     envVars:
+      - { key: NODE_VERSION, value: "24" }
       - { key: TRUST_PROXY, value: "1" }
       - { key: DATABASE_URL, sync: false }
       - { key: PUBLIC_BASE_URL, sync: false }
-      - { key: ORCHESTRATOR_API_KEY, generateValue: true }
-      - { key: ASSISTANT_API_KEY, generateValue: true }
-      - { key: SESSION_SECRET, generateValue: true }
+      - { key: ORCHESTRATOR_API_KEY, sync: false }
+      - { key: ASSISTANT_API_KEY, sync: false }
+      - { key: SESSION_SECRET, sync: false }
