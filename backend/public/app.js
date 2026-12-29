@@ -128,11 +128,27 @@ function stayAtTop() {
   setTimeout(() => controller.abort(), 15000);
 }
 
+const CHAT_WAIT_MS = 25_000;
+
 // The embedded watsonx Orchestrate agent. Its token comes from our backend.
+// If it does not appear, the plain form takes its place. The chat reports itself
+// as loaded even when Orchestrate refuses it, so visitors can also switch themselves.
 async function setUpChat(chat) {
   $('chat').hidden = false;
   stayAtTop();
-  const failed = () => say($('chat-message'), 'The chat could not load. Please try again in a minute.');
+  let settled = false;
+  const showForm = () => {
+    settled = true;
+    $('chat').hidden = true;
+    setUpRequestForm();
+  };
+  const failed = () => {
+    if (settled) return;
+    showForm();
+    say($('case-message'), 'The chat is not available right now. Please use this form instead.');
+  };
+  $('use-form').addEventListener('click', () => { showForm(); $('email').focus(); });
+  setTimeout(failed, CHAT_WAIT_MS);
   const getToken = async () => (await postJson('/public/chat-token', {})).token;
   try {
     window.wxOConfiguration = {
@@ -148,6 +164,7 @@ async function setUpChat(chat) {
         agentId: chat.agentId,
         agentEnvironmentId: chat.agentEnvironmentId,
         onLoad: (instance) => {
+          settled = true;
           instance.on('authTokenNeeded', async (event) => { event.authToken = await getToken(); });
         },
       },
