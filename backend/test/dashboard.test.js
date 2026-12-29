@@ -9,9 +9,9 @@ const model = {
   model: 'fake-model',
   async chat({ name }) {
     const answers = {
-      extraction: { orderId: 'RF-1024', reason: null, itemCondition: 'damaged', requestedAction: 'refund', sentiment: 'neutral' },
+      extraction: { orderId: 'RF-1030', reason: null, itemCondition: 'damaged', requestedAction: 'refund', sentiment: 'neutral' },
       classification: { category: 'damaged' },
-      draft: { reply: 'Hi Meera, your refund of ₹2,899 has been approved.' },
+      draft: { reply: 'Hi Priya, your refund of ₹4,299 has been approved.' },
     };
     return { text: JSON.stringify(answers[name]), inputTokens: 1, outputTokens: 1 };
   },
@@ -21,9 +21,9 @@ let t;
 beforeAll(async () => { t = await startApp(undefined, model); });
 afterAll(() => t.stop());
 
-// RF-1024 is ₹2,899 and eligible; the fake model reads it from every message.
-const open = async (message = 'RF-1024 arrived damaged, refund please', fields = {}) => {
-  const id = await t.openCase('RF-1024', { message, orderId: null, reason: null, itemCondition: null, ...fields });
+// RF-1030 is ₹4,299 and eligible; the fake model reads it from every message.
+const open = async (message = 'RF-1030 arrived damaged, refund please', fields = {}) => {
+  const id = await t.openCase('RF-1030', { message, orderId: null, reason: null, itemCondition: null, ...fields });
   await t.app.locals.pipeline.idle();
   return id;
 };
@@ -34,7 +34,7 @@ describe('queue', () => {
     const id = await open();
     const all = (await t.agent('get', '/cases?limit=100')).body;
     expect(all.cases.find((c) => c.id === id)).toMatchObject({
-      itemName: 'Pressure cooker', amountInr: 2899, status: 'awaiting_approval', recommendation: 'approve', waitingForCustomer: false,
+      itemName: 'Coffee maker', amountInr: 4299, status: 'awaiting_approval', recommendation: 'approve', waitingForCustomer: false,
     });
     expect(all.total).toBe(Object.values(all.counts).reduce((a, b) => a + b, 0));
     const waiting = (await t.agent('get', '/cases?status=awaiting_approval&limit=100')).body;
@@ -50,10 +50,10 @@ describe('queue', () => {
 
 describe('questions to the customer', () => {
   const status = (caseId, email) => request(t.app).post('/public/status').send({ caseId, email });
-  const answer = (id, email, message = 'The order is RF-1024') => request(t.app).post(`/public/cases/${id}/details`).send({ email, message });
+  const answer = (id, email, message = 'The order is RF-1030') => request(t.app).post(`/public/cases/${id}/details`).send({ email, message });
 
   test('the customer sees the question, answers once, and the message is read again', async () => {
-    const email = 'meera.iyer@example.com';
+    const email = 'priya.menon@example.com';
     const id = await open('It broke, refund please', { customerEmail: email });
     expect((await detail(id)).orderId).toBeNull();
     expect(code(await answer(id, email))).toEqual([409, 'no_question']);
@@ -66,8 +66,8 @@ describe('questions to the customer', () => {
     expect((await answer(id, email)).status).toBe(201);
     await t.app.locals.pipeline.idle();
     const after = await detail(id);
-    expect(after).toMatchObject({ orderId: 'RF-1024', question: null, status: 'awaiting_approval' });
-    expect(after.message).toBe('It broke, refund please\n\nAdded later: The order is RF-1024');
+    expect(after).toMatchObject({ orderId: 'RF-1030', question: null, status: 'awaiting_approval' });
+    expect(after.message).toBe('It broke, refund please\n\nAdded later: The order is RF-1030');
     expect((await status(id, email)).body).toMatchObject({ reply: null, needsReply: false });
     expect(code(await answer(id, email))).toEqual([409, 'no_question']);
     expect(JSON.stringify([t.logs, after.auditTrail])).not.toContain('It broke');
