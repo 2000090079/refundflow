@@ -1,0 +1,192 @@
+# Architecture
+
+> The company, its customers and its orders are fictional demo data. No real money moves: a "refund" is a database record.
+
+## Overview
+
+```mermaid
+flowchart LR
+    Customer([Customer]) --> Chat[Customer demo page<br/>watsonx Assistant web chat]
+    Staff([Support agent<br/>and manager]) --> Dash[Agent Assist dashboard<br/>React]
+
+    subgraph IBM[IBM watsonx]
+        Chat
+        WXO[watsonx Orchestrate<br/>Refund Ops Agent]
+        WXAI[watsonx.ai<br/>Granite]
+    end
+
+    subgraph Backend[RefundFlow backend: Node.js and Express]
+        API[REST API<br/>OpenAPI 3.0]
+        Rules[Policy rules<br/>plain code]
+        Gate[Human approval gate]
+        Audit[Audit log]
+    end
+
+    DB[(PostgreSQL)]
+
+    Chat -- custom extension --> API
+    WXO -- imported skills --> API
+    Dash --> API
+    API -- extract, classify, draft --> WXAI
+    API --> Rules
+    API --> Gate
+    API --> Audit
+    Backend --> DB
+```
+
+## What each part does
+
+| Part | Role | What it must not do |
+|---|---|---|
+| **watsonx Assistant** (User Assist) | Customer chat: collects the request, answers policy questions, shows case status | Promise or decide a refund |
+| **watsonx.ai with Granite** | Extracts fields, classifies the reason, drafts replies | Decide eligibility |
+| **watsonx Orchestrate** | Refund Ops Agent: calls the skills in order and hands the prepared case to a person | Approve a case |
+| **Agent Assist dashboard** (React) | Shows the case, extracted data, policy result, recommendation and draft; records the decision | Hide the deciding rule |
+| **Backend** | Orders, cases, policy rules, approval gate, audit log | Trust input from any model |
+
+"Agent Assist" here is a custom dashboard, not a separate IBM product. The README will say so.
+
+## One case, end to end
+
+```mermaid
+sequenceDiagram
+    actor C as Customer
+    participant W as Assistant chat
+    participant B as Backend
+    participant G as Granite
+    participant O as Orchestrate agent
+    actor H as Support agent
+
+    C->>W: Describes the problem
+    W->>B: POST /cases
+    B->>G: Extract and classify
+    G-->>B: JSON, validated with zod
+    B->>O: Start case
+    O->>B: lookupOrder
+    O->>B: checkRefundPolicy
+    B-->>O: Result and deciding rule
+    O-->>B: Case prepared
+    B->>G: Draft reply from the policy result
+    B-->>H: Case awaits approval
+    H->>B: Approve, edit, reject or escalate
+    B->>B: Record decision, open the gate
+    B->>O: Continue case
+    O->>B: createRefund (if approved), notifyCustomer
+    B-->>C: Reply shown in the demo page
+```
+
+## Keeping a human in control
+
+Prompt instructions alone cannot guarantee this, so the backend enforces it:
+
+1. **Separate credentials.** Orchestrate and the chat each have their own API key. Neither can record a decision; that needs a signed-in person.
+2. **Approval gate.** `POST /refunds` and `POST /notifications` return `409` unless the case has a matching human decision. A model that is talked into calling `createRefund` gets an error.
+3. **Manager limit.** Above ₹5,000 only a manager's decision opens the gate.
+4. **Amount comes from the order.** Callers cannot choose the refund amount.
+5. **One refund per case**, enforced by a database constraint.
+6. **Draft check.** Code rejects a draft that promises a refund when the policy result does not allow one, and a fixed template is used instead.
+
+## API and skills
+
+| Skill (`operationId`) | Endpoint | Allowed callers |
+|---|---|---|
+| `lookupOrder` | `GET /orders/{id}` | Orchestrator, staff |
+| `checkRefundPolicy` | `POST /policy/check` | Orchestrator, staff |
+| `createRefund` | `POST /refunds` | Orchestrator, staff; gated |
+| `escalateToManager` | `POST /escalations` | Orchestrator, staff |
+| `notifyCustomer` | `POST /notifications` | Orchestrator, staff; gated |
+| `createCase` | `POST /cases` | Chat |
+| `getCaseStatus` | `GET /cases/{id}/status` | Chat, with matching email |
+| `listCases` | `GET /cases` | Staff |
+| `updateCase` | `PATCH /cases/{id}` | Staff; records decisions |
+
+`GET /cases/{id}/status` is added to the original endpoint list so the "Check refund status" action never exposes the full case. The chat asks for the order email as well as the ID, because an order ID alone is easy to guess.
+
+Orchestrate's import rules shape the spec: OpenAPI **3.0** (not 3.1), exactly one fixed server URL, JSON in and out, and an `operationId` and description on every endpoint. Synchronous tools time out at 40 seconds.
+
+`notifyCustomer` stores the message and shows it on the demo page. It sends no real email.
+
+## Draft policy rules
+
+Proposed for approval; they become `policy.md` and structured rules in Phase 1. Rules run in this order, and the first match decides.
+
+| Rule | Condition | Result |
+|---|---|---|
+| R1 | Order not found, not delivered, or already refunded | Not eligible |
+| R2 | Final-sale item, unless damaged or wrong item | Not eligible |
+| R3 | Damaged or wrong item, reported more than 30 days after delivery | Not eligible |
+| R4 | Any other reason, reported more than 14 days after delivery | Not eligible |
+| R5 | Changed mind, and the item is used or opened | Not eligible |
+| R6 | Passes R1 to R5, and amount is over ₹5,000 | Eligible, manager must approve |
+| R7 | Passes R1 to R5, and amount is ₹5,000 or less | Eligible, agent can approve |
+
+A missing reason or item condition returns "needs information" instead of a guess.
+
+## watsonx.ai details
+
+- **Model:** `ibm/granite-4-h-small`, the only Granite chat model IBM currently lists as pay-per-token. Older Granite 3 instruct models were withdrawn from that tier in February 2026, so the model ID stays in configuration.
+- **Region:** Dallas or Frankfurt. The model was not in the Mumbai, Tokyo or Toronto catalogues when checked.
+- **API:** the chat endpoint. The older text generation endpoint is scheduled for removal in March 2027.
+- **Confidence:** the model's own confidence is unreliable, and IBM no longer returns token probabilities for shared models. The dashboard shows high, medium or low from checks in code: does the value appear in the message, does the order exist, did the first response pass validation?
+- **Languages:** Hindi and Telugu are not on IBM's supported list for this model. Mixed-language tests will report whatever accuracy they show.
+- **Photos:** shown to the human reviewer only. No model analyses them.
+
+## Data and privacy
+
+Tables: `orders`, `cases`, `policy_rules`, `ai_suggestions`, `decisions`, `refunds`, `escalations`, `notifications`, `audit_log`, `staff_users`.
+
+- `audit_log` is append-only and stores who acted, what happened, when, and the prompt version.
+- Application logs hold case IDs and message lengths, never the message text.
+- Customer text is passed to the model as marked data, separate from instructions. The approval gate is the real protection against prompt injection.
+
+## Fallback plan
+
+Each IBM service sits behind a small interface chosen by an environment variable, so a missing service does not block the rest.
+
+### Orchestrate: `ORCHESTRATION_MODE`
+
+| Mode | What runs the case |
+|---|---|
+| `orchestrate` | The Refund Ops Agent in watsonx Orchestrate, using skills imported from the OpenAPI spec |
+| `local` | A Node.js loop that sends Granite the same skills as tools, runs the calls it asks for, and stops at the approval gate |
+
+The local loop builds its tool list from the same OpenAPI file, calls the same endpoints with the same key, and has a step limit.
+
+### Customer chat: `CUSTOMER_CHAT_MODE`
+
+IBM's release notes of 20 September 2026 say creating new watsonx Assistant instances is "now limited" and point new users to Orchestrate. They do not say who can still create one, so there are three options, in order:
+
+| Order | Mode | Used when |
+|---|---|---|
+| 1 | `assistant` | Your account can create a watsonx Assistant instance |
+| 2 | `orchestrate_chat` | It cannot; an Orchestrate agent is embedded as the web chat instead |
+| 3 | `local` | Neither is available; a simple chat form backed by Granite |
+
+In modes 2 and 3 there may be no Assistant JSON to export. `/watsonx-assistant` would then hold the agent definition or a note explaining why it is empty.
+
+### Honesty rule
+
+The README will state which mode the live demo and video use, and which services were tried and did not work. The dashboard shows the active mode. watsonx Assistant or Orchestrate is not claimed as used unless it was.
+
+## Risks
+
+| Risk | Plan |
+|---|---|
+| Assistant cannot be created | Check the catalogue now; fall back as above |
+| Orchestrate trial lasts 30 days | Start it only when Phases 1 and 2 work, and do Phases 3 and 4 inside the window. Save screenshots, exports and video |
+| IBM's cloud cannot reach `localhost` | Deploy the backend at the end of Phase 1 instead of waiting for Phase 7 |
+| Free hosting can sleep when idle and exceed the 40-second tool timeout | Wake the service before demos; confirm current hosting terms before choosing |
+| Free tier: 300,000 tokens a month, 2 requests a second | Queue requests, cache evaluation responses, log token use |
+| Orchestrate's command-line kit needs Python 3.11 | Use the web interface for import. If it cannot do the import, installing the kit is your decision; no Python enters the repo |
+| Assistant or Orchestrate cannot take photo uploads | Upload on the demo page and link the photo to the case |
+
+## Sources
+
+Checked 29 December 2026.
+
+- [watsonx Assistant release notes](https://cloud.ibm.com/docs/watson-assistant?topic=watson-assistant-watson-assistant-release-notes)
+- [Orchestrate OpenAPI tools](https://developer.watson-orchestrate.ibm.com/tools/create_openapi_tool.md)
+- [Orchestrate installation](https://developer.watson-orchestrate.ibm.com/getting_started/installing.md)
+- [watsonx.ai models](https://www.ibm.com/docs/en/SSYOK8/wsj/analyze-data/fm-models.html) and [model lifecycle](https://www.ibm.com/docs/en/SSYOK8/wsj/analyze-data/fm-model-lifecycle.html)
+- [watsonx.ai Runtime plans](https://www.ibm.com/docs/en/SSYOK8/wsj/getting-started/wml-plans.html)
+- [What's new in watsonx](https://www.ibm.com/docs/en/watsonx/saas?topic=watsonx-whats-new)
