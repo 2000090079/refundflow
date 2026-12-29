@@ -79,6 +79,5 @@ Do not embed this agent in a public page.
 
 - **Automatic start.** A person asks the agent to prepare or finish a case. The backend does not start it when a case arrives.
 - **Local mode.** The Node.js loop with Granite described in [Architecture](architecture.md#fallback-plan) does not exist yet. When the trial ends, this agent and the customer chat agent stop. The customer page can switch back to its form.
-- **A screen for decisions.** Decisions are recorded through the API until the Phase 5 dashboard exists.
 
 The agent runs on GPT-OSS 120B, because Orchestrate offers no Granite model on this account. Granite still reads each request and drafts the reply, in the backend.

@@ -88,8 +88,8 @@ No case is approved or rejected without a person, including cases the rules clea
 
 | Measure | Before | After |
 |---|---|---|
-| Handling time per case | Timed manual run of 10 cases | The same 10 cases in the dashboard |
-| AI suggestions accepted, edited or rejected | Not applicable | From the audit log |
+| Handling time per case | Timed manual run of 10 cases | The same 10 cases, timed by the dashboard |
+| AI suggestions accepted, edited or rejected | Not applicable | From stored suggestions and decisions |
 | Policy-violating drafts | Not applicable | Evaluation set, target 0 |
 
 Timing the same person on the same 10 cases twice favours the second run. `EVALUATION.md` will state this, and the two runs will use different case orders on different days.

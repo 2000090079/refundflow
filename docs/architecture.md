@@ -44,7 +44,7 @@ flowchart LR
 | **Agent Assist dashboard** (React) | Shows the case, extracted data, policy result, recommendation and draft; records the decision | Hide the deciding rule |
 | **Backend** | Orders, cases, policy rules, approval gate, audit log | Trust input from any model |
 
-"Agent Assist" here is a custom dashboard, not a separate IBM product. The README will say so.
+"Agent Assist" here is a custom dashboard, not a separate IBM product. See [Agent Assist dashboard](dashboard.md).
 
 ## One case, end to end
 
@@ -105,11 +105,15 @@ Prompt instructions alone cannot guarantee this, so the backend enforces it:
 | `updateCase` | `PATCH /cases/{id}` | Staff; records decisions |
 | `analyseCase` | `POST /cases/{id}/analysis` | Staff; also runs by itself for new cases |
 | `draftReply` | `POST /cases/{id}/draft` | Staff |
+| `askCustomer` | `POST /cases/{id}/question` | Staff |
+| `getMetrics` | `GET /metrics` | Staff |
 | `login` | `POST /auth/login` | Anyone; limited to 10 attempts per 15 minutes |
 
 `GET /cases/{id}/status` is added to the original endpoint list so the "Check refund status" action never exposes the full case. The chat asks for the order email as well as the ID, because an order ID alone is easy to guess.
 
 Orchestrate's import rules shape the spec: OpenAPI **3.0** (not 3.1), exactly one fixed server URL, JSON in and out, and an `operationId` and description on every endpoint. Synchronous tools time out at 40 seconds. The backend serves a separate spec for each caller, holding only its own skills: `/openapi/orchestrate.json` and `/openapi/assistant.json`.
+
+A customer answers a question through `POST /public/cases/{id}/details`, which works only while a question is waiting.
 
 `notifyCustomer` stores the message and shows it on the demo page. It sends no real email.
 
@@ -165,7 +169,7 @@ There is therefore no Assistant JSON to export. `/watsonx-assistant` holds a not
 
 ### Honesty rule
 
-The README will state which mode the live demo and video use, and which services were tried and did not work. The dashboard shows the active mode. watsonx Assistant or Orchestrate is not claimed as used unless it was.
+The README will state which mode the live demo and video use, and which services were tried and did not work. The metrics page shows the model and the customer chat mode in use. watsonx Assistant or Orchestrate is not claimed as used unless it was.
 
 ## Risks
 

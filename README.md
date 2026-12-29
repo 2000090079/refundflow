@@ -15,7 +15,7 @@ A small e-commerce company handles refund requests by hand. RefundFlow is design
 | 2. watsonx.ai (Granite): extraction, classification, drafts | Done |
 | 3. Customer chat | **Live**: [demo page](https://refundflow-watsonx-api.onrender.com) with an embedded Orchestrate agent ([details](docs/customer-chat.md)) |
 | 4. watsonx Orchestrate | **Live**: the Refund Ops Agent prepares cases and finishes approved ones ([details](docs/orchestrate.md)) |
-| 5. Agent Assist dashboard | Not started |
+| 5. Agent Assist dashboard | **Live** at [/staff](https://refundflow-watsonx-api.onrender.com/staff/), staff sign-in needed ([details](docs/dashboard.md)) |
 | 6. Evaluation | Not started |
 
 IBM services connected so far: watsonx.ai and watsonx Orchestrate (30-day trial). IBM offers this account no usable watsonx Assistant plan, so the customer chat is a watsonx Orchestrate agent instead.
@@ -34,10 +34,12 @@ docker compose up -d --wait
 cd backend
 npm install
 npm run seed
+npm --prefix ../dashboard install
+npm --prefix ../dashboard run build
 npm start
 ```
 
-The customer page is at http://localhost:3000, with the API spec at `/openapi.json`. Sign in as `agent` or `manager` with the passwords you chose.
+The customer page is at http://localhost:3000, with the API spec at `/openapi.json`. The staff dashboard is at http://localhost:3000/staff/. Sign in as `agent` or `manager` with the passwords you chose.
 
 Order dates are set relative to the day you seed, so they age. To start again with fresh dates, deleting all data: `ALLOW_DB_RESET=true npm run seed -- --reset`.
 
@@ -45,12 +47,15 @@ With the IBM values set, `npm run ai:check` sends a few invented messages to Gra
 
 Run the tests with `npm test`. They need the database running and use a separate `refundflow_test` database.
 
+![Case view in the Agent Assist dashboard](docs/images/dashboard-case.jpg)
+
 ## Design
 
 - [Process maps](docs/process-maps.md): how refunds work today and how they will work
 - [Architecture](docs/architecture.md): which IBM service does what, safety controls, and fallbacks
 - [Customer chat](docs/customer-chat.md): the demo page and the Orchestrate agent
 - [Refund Ops Agent](docs/orchestrate.md): the staff agent, its test results and problems found
+- [Agent Assist dashboard](docs/dashboard.md): what staff see, and how the metrics are counted
 - [Cloud setup](docs/setup.md): hosting the backend and database
 - [IBM Cloud setup](docs/ibm-setup.md): accounts, plans and environment variables
 - [Refund policy](policy.md): the rules the backend applies
