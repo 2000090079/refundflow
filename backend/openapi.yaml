@@ -211,6 +211,43 @@ paths:
         '403': { $ref: '#/components/responses/Error' }
         '404': { $ref: '#/components/responses/Error' }
         '409': { $ref: '#/components/responses/Error' }
+  /cases/{id}/analysis:
+    post:
+      operationId: analyseCase
+      summary: Read the message again
+      description: >-
+        Extracts fields, classifies the reason, checks the policy and drafts a reply. Runs by itself for new cases.
+        Only empty fields are filled in.
+      tags: [staff]
+      security: [{ staffSession: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/CaseIdInPath' }
+      responses:
+        '200':
+          description: The updated case
+          content: { application/json: { schema: { $ref: '#/components/schemas/Case' } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /cases/{id}/draft:
+    post:
+      operationId: draftReply
+      summary: Draft a new reply
+      description: >-
+        Writes a new draft from the latest policy result, for example after a field was corrected.
+      tags: [staff]
+      security: [{ staffSession: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/CaseIdInPath' }
+      responses:
+        '200':
+          description: The updated case
+          content: { application/json: { schema: { $ref: '#/components/schemas/Case' } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
   /cases/{id}/status:
     get:
       operationId: getCaseStatus
@@ -423,7 +460,7 @@ components:
       enum: [approve, reject, escalate, ask_customer, null]
     Case:
       type: object
-      required: [id, customerEmail, message, status, order, policyResult, recommendation, decision, refund, notification, escalation, auditTrail]
+      required: [id, customerEmail, message, status, order, policyResult, recommendation, decision, refund, notification, escalation, aiSuggestions, auditTrail]
       properties:
         id: { $ref: '#/components/schemas/CaseId' }
         customerEmail: { type: string }
@@ -442,6 +479,9 @@ components:
         decision: { type: object, nullable: true }
         refund: { nullable: true, allOf: [{ $ref: '#/components/schemas/Refund' }] }
         notification: { nullable: true, allOf: [{ $ref: '#/components/schemas/Notification' }] }
+        aiSuggestions:
+          type: object
+          description: The latest model output of each kind (extraction, classification, draft), with confidence
         auditTrail: { type: array, items: { type: object } }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }

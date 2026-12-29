@@ -89,6 +89,7 @@ async function getCaseDetail(db, id) {
     decision: await store.getDecision(db, id),
     refund: await store.getRefund(db, id),
     notification: await store.getNotification(db, id),
+    aiSuggestions: await store.getSuggestions(db, id),
     auditTrail: await store.getAuditTrail(db, id),
   };
 }
@@ -220,6 +221,7 @@ const notifyCustomer = (pool, actor, { caseId }) =>
   });
 
 module.exports = {
+  isOpen, savePolicy, lockOpenCase,
   checkCasePolicy, createCase, getCaseDetail, listCases, getCustomerStatus,
   updateCase, escalate, createRefund, notifyCustomer,
 };

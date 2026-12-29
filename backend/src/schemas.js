@@ -19,6 +19,9 @@ const caseFields = {
 const caseRef = z.strictObject({ caseId });
 
 module.exports = {
+  REASONS,
+  CONDITIONS,
+  ACTIONS,
   caseRef,
   orderParams: z.object({ id: orderId }),
   caseParams: z.object({ id: caseId }),

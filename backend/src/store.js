@@ -51,10 +51,32 @@ const getNotification = (db, caseId) =>
   one(db, 'SELECT case_id AS "caseId", message, created_at AS "createdAt" FROM notifications WHERE case_id = $1', [caseId]);
 
 // Details must never contain the customer's message text.
-const audit = (db, actor, event, caseId, details = {}) =>
-  db.query('INSERT INTO audit_log (case_id, actor_type, actor_id, event, details) VALUES ($1, $2, $3, $4, $5)', [
-    caseId, actor.type, actor.id, event, details,
-  ]);
+const audit = (db, actor, event, caseId, details = {}, promptVersion = null) =>
+  db.query(
+    `INSERT INTO audit_log (case_id, actor_type, actor_id, event, details, prompt_version)
+     VALUES ($1, $2, $3, $4, $5, $6)`,
+    [caseId, actor.type, actor.id, event, details, promptVersion],
+  );
+
+const saveSuggestion = (db, caseId, kind, run) =>
+  db.query(
+    `INSERT INTO ai_suggestions (case_id, kind, status, output, confidence, problem, model, prompt_version,
+                                 attempts, input_tokens, output_tokens, latency_ms)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+    [caseId, kind, run.status, run.output ?? null, run.confidence ?? null, run.problem ?? null, run.model,
+      run.promptVersion, run.attempts, run.inputTokens, run.outputTokens, run.latencyMs],
+  );
+
+// The latest suggestion of each kind, keyed by kind.
+const getSuggestions = async (db, caseId) => {
+  const { rows } = await db.query(
+    `SELECT DISTINCT ON (kind) kind, status, output, confidence, problem, model,
+            prompt_version AS "promptVersion", attempts, created_at AS "createdAt"
+     FROM ai_suggestions WHERE case_id = $1 ORDER BY kind, id DESC`,
+    [caseId],
+  );
+  return Object.fromEntries(rows.map(({ kind, ...rest }) => [kind, rest]));
+};
 
 const getAuditTrail = async (db, caseId) =>
   (
@@ -69,4 +91,5 @@ const getAuditTrail = async (db, caseId) =>
 module.exports = {
   one, getOrder, lockOrder, getCustomerOrder, getCase, lockCase, getRules,
   getDecision, getRefund, getEscalation, getNotification, audit, getAuditTrail,
+  saveSuggestion, getSuggestions,
 };

@@ -11,6 +11,7 @@ const { buildSpec } = require('./openapi');
 const { buildFacts, evaluatePolicy } = require('./policy/engine');
 const { hashPassword, verifyPassword } = require('./passwords');
 const { HttpError, notFound } = require('./errors');
+const { createPipeline } = require('./ai/pipeline');
 
 // Paths only: query strings can hold an email address, and bodies hold messages.
 function requestLog(log) {
@@ -40,8 +41,10 @@ const limiter = (windowMs, limit) =>
     },
   });
 
-function createApp({ pool, config, log = (entry) => console.log(JSON.stringify(entry)), limits = {} }) {
+function createApp({ pool, config, model = null, log = (entry) => console.log(JSON.stringify(entry)), limits = {} }) {
   const app = express();
+  const pipeline = createPipeline({ pool, model, log });
+  app.locals.pipeline = pipeline;
   const only = (...types) => allow(config, ...types);
   const sendRecord = (res, { created, record }) => res.status(created ? 201 : 200).json(record);
   // Compared against when a username is unknown, so both cases take equal time.
@@ -95,7 +98,9 @@ function createApp({ pool, config, log = (entry) => console.log(JSON.stringify(e
   });
 
   app.post('/cases', only('assistant', 'staff'), async (req, res) => {
-    res.status(201).json(await cases.createCase(pool, req.actor, schemas.newCase.parse(req.body)));
+    const created = await cases.createCase(pool, req.actor, schemas.newCase.parse(req.body));
+    pipeline.start(created.id);
+    res.status(201).json(created);
   });
 
   app.get('/cases', only('staff'), async (req, res) => {
@@ -114,6 +119,18 @@ function createApp({ pool, config, log = (entry) => console.log(JSON.stringify(e
   app.patch('/cases/:id', only('staff'), async (req, res) => {
     const { id } = schemas.caseParams.parse(req.params);
     res.json(await cases.updateCase(pool, req.actor, id, schemas.updateCase.parse(req.body)));
+  });
+
+  app.post('/cases/:id/analysis', only('staff'), async (req, res) => {
+    const { id } = schemas.caseParams.parse(req.params);
+    await pipeline.analyse(id);
+    res.json(await cases.getCaseDetail(pool, id));
+  });
+
+  app.post('/cases/:id/draft', only('staff'), async (req, res) => {
+    const { id } = schemas.caseParams.parse(req.params);
+    await pipeline.writeDraft(id);
+    res.json(await cases.getCaseDetail(pool, id));
   });
 
   app.post('/escalations', only('orchestrator', 'staff'), async (req, res) => {

@@ -1,14 +1,20 @@
 const { loadConfig } = require('./config');
 const { createPool } = require('./db');
 const { createApp } = require('./app');
+const { createGranite } = require('./ai/granite');
 
 const config = loadConfig();
 const pool = createPool(config.DATABASE_URL);
-const server = createApp({ pool, config }).listen(config.PORT, (err) => {
+const model = config.WATSONX_API_KEY ? createGranite(config) : null;
+const app = createApp({ pool, config, model });
+const server = app.listen(config.PORT, (err) => {
   if (err) throw err;
-  console.log(JSON.stringify({ level: 'info', msg: 'listening', port: config.PORT }));
+  console.log(JSON.stringify({ level: 'info', msg: 'listening', port: config.PORT, ai: model ? model.model : 'off' }));
 });
 
 for (const signal of ['SIGTERM', 'SIGINT']) {
-  process.once(signal, () => server.close(() => pool.end()));
+  process.once(signal, () => server.close(async () => {
+    await app.locals.pipeline.idle();
+    await pool.end();
+  }));
 }
