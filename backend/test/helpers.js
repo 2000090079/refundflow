@@ -13,10 +13,10 @@ const config = {
   TRUST_PROXY: 0,
 };
 
-async function startApp(limits = { api: 10_000, login: 100 }) {
+async function startApp(limits = { api: 10_000, login: 100 }, model = null) {
   const pool = createPool(process.env.TEST_DATABASE_URL);
   const logs = [];
-  const app = createApp({ pool, config, limits, log: (entry) => logs.push(entry) });
+  const app = createApp({ pool, config, limits, model, log: (entry) => logs.push(entry) });
 
   const as = (header, value) => (method, path, body) => {
     const call = request(app)[method](path).set(header, value);
