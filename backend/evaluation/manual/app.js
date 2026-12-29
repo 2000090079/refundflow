@@ -9,10 +9,16 @@ const day = (time) => new Date(time).toLocaleDateString('en-IN', { day: 'numeric
   let working = false;
 
   setInterval(() => { if (working && !document.hidden) seconds += 1; }, 1000);
-  $('left').textContent = left.length;
+  function showStart() {
+    const saved = cases.length - left.length;
+    $('progress').textContent = `${saved} of ${cases.length} cases saved. ${left.length} to go.`;
+    $('begin').textContent = `Start case ${saved + 1} of ${cases.length}`;
+    show('start');
+  }
   $('today').textContent = day(today);
   $('policy').append(...rules.map((text) => Object.assign(document.createElement('li'), { textContent: text })));
-  if (!left.length) show('finished');
+  if (left.length) showStart();
+  else show('finished');
 
   function next() {
     const current = left[0];
@@ -56,8 +62,6 @@ const day = (time) => new Date(time).toLocaleDateString('en-IN', { day: 'numeric
     $('problem').textContent = '';
     left.shift();
     if (!left.length) return show('finished');
-    $('left').textContent = left.length;
-    $('begin').textContent = `Start case ${cases.length - left.length + 1} of ${cases.length}`;
-    show('start');
+    showStart();
   });
 })();
