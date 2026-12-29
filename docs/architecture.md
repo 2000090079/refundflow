@@ -48,6 +48,8 @@ flowchart LR
 
 ## One case, end to end
 
+This is the full design. Today a person asks the Orchestrate agent to prepare or finish a case; the backend's "Start case" and "Continue case" calls are not built. See [Refund Ops Agent](orchestrate.md).
+
 ```mermaid
 sequenceDiagram
     actor C as Customer
@@ -81,10 +83,11 @@ Prompt instructions alone cannot guarantee this, so the backend enforces it:
 
 1. **Separate credentials.** Orchestrate and the chat each have their own API key. Neither can record a decision; that needs a signed-in person.
 2. **Approval gate.** `POST /refunds` and `POST /notifications` return `409` unless the case has a matching human decision. A model that is talked into calling `createRefund` gets an error.
-3. **Manager limit.** Above ₹5,000 only a manager's decision opens the gate.
-4. **Amount comes from the order.** Callers cannot choose the refund amount.
-5. **One refund per case**, enforced by a database constraint.
-6. **Draft check.** Code rejects a draft that promises a refund when the policy result does not allow one, and a fixed template is used instead.
+3. **Personal access to the staff agent.** Each person adds the Orchestrate key to their own account, so a public chat token cannot use the staff skills.
+4. **Manager limit.** Above ₹5,000 only a manager's decision opens the gate.
+5. **Amount comes from the order.** Callers cannot choose the refund amount.
+6. **One refund per case**, enforced by a database constraint.
+7. **Draft check.** Code rejects a draft that promises a refund when the policy result does not allow one, and a fixed template is used instead.
 
 ## API and skills
 
@@ -146,7 +149,7 @@ Each IBM service sits behind a small interface chosen by an environment variable
 | `orchestrate` | The Refund Ops Agent in watsonx Orchestrate, using skills imported from the OpenAPI spec |
 | `local` | A Node.js loop that sends Granite the same skills as tools, runs the calls it asks for, and stops at the approval gate |
 
-The local loop builds its tool list from the same OpenAPI file, calls the same endpoints with the same key, and has a step limit.
+The demo uses `orchestrate`. The local loop is **not built yet**, and nothing reads this setting so far. It will build its tool list from the same OpenAPI file, call the same endpoints with the same key, and have a step limit.
 
 ### Customer chat: `CUSTOMER_CHAT_MODE`
 

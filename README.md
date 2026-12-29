@@ -14,11 +14,13 @@ A small e-commerce company handles refund requests by hand. RefundFlow is design
 | 1. Backend API, policy rules, approval gate | Done, [live](https://refundflow-watsonx-api.onrender.com/health) |
 | 2. watsonx.ai (Granite): extraction, classification, drafts | Done |
 | 3. Customer chat | **Live**: [demo page](https://refundflow-watsonx-api.onrender.com) with an embedded Orchestrate agent ([details](docs/customer-chat.md)) |
-| 4. watsonx Orchestrate | Not started |
+| 4. watsonx Orchestrate | **Live**: the Refund Ops Agent prepares cases and finishes approved ones ([details](docs/orchestrate.md)) |
 | 5. Agent Assist dashboard | Not started |
 | 6. Evaluation | Not started |
 
 IBM services connected so far: watsonx.ai and watsonx Orchestrate (30-day trial). IBM offers this account no usable watsonx Assistant plan, so the customer chat is a watsonx Orchestrate agent instead.
+
+**What runs the demo today:** both agents run in watsonx Orchestrate, on GPT-OSS 120B because no Granite model is offered there. Granite, through watsonx.ai, reads each request and drafts the reply. A person asks the Refund Ops Agent to work on a case; it does not start by itself. The planned local fallback is not built, so both agents stop when the trial ends, about 28 January 2027.
 
 ## Run it locally
 
@@ -48,6 +50,7 @@ Run the tests with `npm test`. They need the database running and use a separate
 - [Process maps](docs/process-maps.md): how refunds work today and how they will work
 - [Architecture](docs/architecture.md): which IBM service does what, safety controls, and fallbacks
 - [Customer chat](docs/customer-chat.md): the demo page and the Orchestrate agent
+- [Refund Ops Agent](docs/orchestrate.md): the staff agent, its test results and problems found
 - [Cloud setup](docs/setup.md): hosting the backend and database
 - [IBM Cloud setup](docs/ibm-setup.md): accounts, plans and environment variables
 - [Refund policy](policy.md): the rules the backend applies
@@ -58,4 +61,4 @@ Run the tests with `npm test`. They need the database running and use a separate
 - Prompts are versioned in [`/prompts`](prompts/README.md), and code checks every draft before a person sees it.
 - A person approves or rejects every case.
 - Each AI suggestion and human decision is logged.
-- This README will state which IBM services the demo actually uses.
+- This README states which IBM services the demo actually uses.

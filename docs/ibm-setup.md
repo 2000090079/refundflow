@@ -45,6 +45,8 @@ The steps and variables are in [Customer chat](customer-chat.md).
 
 ## 4. watsonx Orchestrate
 
+The steps for the agent are in [Refund Ops Agent](orchestrate.md). `ORCHESTRATOR_API_KEY` is the only value below that is used so far; the others are for starting the agent from the backend, which is not built.
+
 In Orchestrate, open the user icon, then **Settings > API details**.
 
 | Variable | Value |
