@@ -1,7 +1,7 @@
 const store = require('./store');
 const { inTransaction } = require('./db');
 const { buildFacts, evaluatePolicy } = require('./policy/engine');
-const { conflict, forbidden, notFound } = require('./errors');
+const { HttpError, conflict, forbidden, notFound } = require('./errors');
 
 const EDITABLE = { orderId: 'order_id', reason: 'reason', itemCondition: 'item_condition', requestedAction: 'requested_action' };
 const isOpen = (c) => !['decided', 'closed'].includes(c.status);
@@ -57,6 +57,17 @@ async function savePolicy(db, actor, caseRow) {
 
 const checkCasePolicy = (pool, actor, caseId) =>
   inTransaction(pool, async (db) => savePolicy(db, actor, await lockOpenCase(db, caseId)));
+
+// Each case uses model tokens from a shared free allowance, so customers using
+// the form and the chat count towards the same limit.
+async function checkDailyLimit(pool, limit = 50) {
+  const { count } = await store.one(
+    pool,
+    `SELECT count(*)::int AS count FROM audit_log
+     WHERE actor_type = 'assistant' AND event = 'case_created' AND created_at > now() - interval '1 day'`,
+  );
+  if (count >= limit) throw new HttpError(429, 'daily_limit', 'The demo has reached its daily limit. Please try again tomorrow');
+}
 
 const createCase = (pool, actor, input) =>
   inTransaction(pool, async (db) => {
@@ -221,6 +232,7 @@ const notifyCustomer = (pool, actor, { caseId }) =>
   });
 
 module.exports = {
+  checkDailyLimit,
   isOpen, savePolicy, lockOpenCase,
   checkCasePolicy, createCase, getCaseDetail, listCases, getCustomerStatus,
   updateCase, escalate, createRefund, notifyCustomer,

@@ -14,7 +14,7 @@ Checking a request, adding photos and reading the policy work the same way in bo
 ## How it is protected
 
 - The page holds no API key. Its few public endpoints can open a case, check one with the matching email, and add a photo.
-- Requests are limited per visitor, and the page can open at most 50 cases a day, which protects the free model allowance. Cases opened by the Orchestrate agent do not count towards that limit.
+- Requests are limited per visitor, and the form and the chat together can open at most 50 cases a day, which protects the free model allowance.
 - Photos are JPEG, PNG or WebP, up to 2 MB each and 3 per case. The type is read from the file itself. Only signed-in staff can view them.
 - The embedded chat keeps Orchestrate's security switched on. The backend signs a one-hour token for each visitor, and the private key stays on the server.
 

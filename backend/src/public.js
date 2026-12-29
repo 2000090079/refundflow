@@ -62,14 +62,7 @@ function publicRoutes({ pool, config, pipeline, limiter, limits }) {
 
   router.post('/public/cases', submitLimit, async (req, res) => {
     const input = schemas.publicCase.parse(req.body);
-    // Each case uses model tokens, and the free allowance is shared by everyone.
-    const { count } = await store.one(
-      pool,
-      `SELECT count(*)::int AS count FROM audit_log
-       WHERE actor_id = $1 AND event = 'case_created' AND created_at > now() - interval '1 day'`,
-      [PAGE.id],
-    );
-    if (count >= (limits.daily ?? 50)) throw new HttpError(429, 'daily_limit', 'The demo has reached its daily limit. Please try again tomorrow');
+    await cases.checkDailyLimit(pool, limits.daily);
     const created = await cases.createCase(pool, PAGE, input);
     pipeline.start(created.id);
     res.status(201).json(created);

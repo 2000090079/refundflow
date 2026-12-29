@@ -106,7 +106,9 @@ function createApp({ pool, config, model = null, log = (entry) => console.log(JS
   });
 
   app.post('/cases', only('assistant', 'staff'), async (req, res) => {
-    const created = await cases.createCase(pool, req.actor, schemas.newCase.parse(req.body));
+    const input = schemas.newCase.parse(req.body);
+    if (req.actor.type === 'assistant') await cases.checkDailyLimit(pool, limits.daily);
+    const created = await cases.createCase(pool, req.actor, input);
     pipeline.start(created.id);
     res.status(201).json(created);
   });

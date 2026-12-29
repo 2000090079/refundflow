@@ -83,8 +83,10 @@ describe('demo page', () => {
   test('the daily limit protects the model allowance', async () => {
     const limited = await startApp({ api: 1000, login: 100, submit: 100, lookup: 100, daily: 0 });
     const res = await request(limited.app).post('/public/cases').send({ customerEmail: email, message: 'My kurta arrived torn' });
+    const viaChat = await limited.assistant('post', '/cases', { customerEmail: email, message: 'My kurta arrived torn' });
     await limited.stop();
     expect([res.status, res.body.error.code]).toEqual([429, 'daily_limit']);
+    expect([viaChat.status, viaChat.body.error.code]).toEqual([429, 'daily_limit']);
   });
 
   test('there is no chat token in form mode', async () => {
