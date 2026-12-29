@@ -1,0 +1,22 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+
+# local data
+uploads/
+*.log
+
+# editor, OS and local tooling config
+.DS_Store
+.vscode/
+.idea/
+.cursor/
+[Cc][Ll]AUDE*.md
+.cl[a]ude/
