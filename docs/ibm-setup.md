@@ -72,4 +72,4 @@ openssl rand -hex 32
 
 ## Token budget
 
-Planning estimate, to be replaced by measured use in Phase 2: about 2,000 tokens a case across extraction, classification and drafting. A 40-case evaluation would then use about 80,000 tokens, so the free allowance covers roughly three full runs a month with some left for the demo.
+Measured use is about 900 tokens a case across extraction, classification and drafting. A 40-case evaluation uses about 36,000 tokens, or 12% of the monthly free allowance.

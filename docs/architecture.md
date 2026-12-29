@@ -131,7 +131,7 @@ A refund needs both the rules and a person: nobody, including a manager, can app
 - **Confidence:** the model's own confidence is unreliable, and IBM no longer returns token probabilities for shared models. The dashboard shows high, medium or low from checks in code: does the value appear in the message, does the order exist, did the first response pass validation?
 - **Blanks only:** extracted values fill empty fields. They never replace what the customer chose or staff corrected. An order ID, or the condition "unopened", is used only if the customer's own words support it.
 - **Drafts:** the draft prompt never contains the customer's message, so a message cannot steer the reply. If a draft fails the safety check twice, or watsonx.ai is down, fixed text is used.
-- **Languages:** Hindi and Telugu are not on IBM's supported list for this model. Mixed-language tests will report whatever accuracy they show.
+- **Languages:** Hindi and Telugu are not on IBM's supported list for this model. Mixed-language requests got the expected policy result in 6 of 8 tests. See [Evaluation](../EVALUATION.md).
 - **Photos:** shown to the human reviewer only. No model analyses them.
 
 ## Data and privacy

@@ -16,7 +16,7 @@ A small e-commerce company handles refund requests by hand. RefundFlow is design
 | 3. Customer chat | **Live**: [demo page](https://refundflow-watsonx-api.onrender.com) with an embedded Orchestrate agent ([details](docs/customer-chat.md)) |
 | 4. watsonx Orchestrate | **Live**: the Refund Ops Agent prepares cases and finishes approved ones ([details](docs/orchestrate.md)) |
 | 5. Agent Assist dashboard | **Live** at [/staff](https://refundflow-watsonx-api.onrender.com/staff/), staff sign-in needed ([details](docs/dashboard.md)) |
-| 6. Evaluation | Not started |
+| 6. Evaluation | AI steps [measured on 40 requests](EVALUATION.md). Manual comparison not done yet |
 
 IBM services connected so far: watsonx.ai and watsonx Orchestrate (30-day trial). IBM offers this account no usable watsonx Assistant plan, so the customer chat is a watsonx Orchestrate agent instead.
 
@@ -59,6 +59,10 @@ Run the tests with `npm test`. They need the database running and use a separate
 - [Cloud setup](docs/setup.md): hosting the backend and database
 - [IBM Cloud setup](docs/ibm-setup.md): accounts, plans and environment variables
 - [Refund policy](policy.md): the rules the backend applies
+
+## Evaluation
+
+On 40 invented requests, 38 got the expected policy result, no draft broke the policy, and none of 8 manipulation attempts worked. Mixed Hindi and Telugu requests were weakest, at 6 of 8. See [EVALUATION.md](EVALUATION.md) for the mistakes and limits.
 
 ## Principles
 
