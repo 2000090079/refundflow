@@ -12,19 +12,19 @@ A small e-commerce company handles refund requests by hand. RefundFlow is design
 |---|---|
 | 0. Design | Done |
 | 1. Backend API, policy rules, approval gate | Done, [live](https://refundflow-watsonx-api.onrender.com/health) |
-| 2. watsonx.ai | Not started |
+| 2. watsonx.ai (Granite): extraction, classification, drafts | Done |
 | 3. watsonx Assistant | Not started |
 | 4. watsonx Orchestrate | Not started |
 | 5. Agent Assist dashboard | Not started |
 | 6. Evaluation | Not started |
 
-No IBM service is connected yet.
+IBM services connected so far: watsonx.ai. IBM offers this account no usable watsonx Assistant plan, so the customer chat will be a watsonx Orchestrate agent.
 
 ## Run it locally
 
 You need Node.js 24.9 or later and Docker.
 
-1. Copy `.env.example` to `.env`. Fill in the two API keys, `SESSION_SECRET` and the two demo passwords. The IBM values can stay empty for now.
+1. Copy `.env.example` to `.env`. Fill in the two API keys, `SESSION_SECRET` and the two demo passwords. Without the IBM values the API still runs, with its AI steps switched off.
 2. Start the database, install, seed and run:
 
 ```bash
@@ -39,6 +39,8 @@ The API runs at http://localhost:3000, with its spec at `/openapi.json`. Sign in
 
 Order dates are set relative to the day you seed, so they age. To start again with fresh dates, deleting all data: `ALLOW_DB_RESET=true npm run seed -- --reset`.
 
+With the IBM values set, `npm run ai:check` sends a few invented messages to Granite.
+
 Run the tests with `npm test`. They need the database running and use a separate `refundflow_test` database.
 
 ## Design
@@ -52,6 +54,7 @@ Run the tests with `npm test`. They need the database running and use a separate
 ## Principles
 
 - Rules in code check the policy. The language model only recommends.
+- Prompts are versioned in [`/prompts`](prompts/README.md), and code checks every draft before a person sees it.
 - A person approves or rejects every case.
 - Each AI suggestion and human decision is logged.
 - This README will state which IBM services the demo actually uses.

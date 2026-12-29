@@ -100,6 +100,8 @@ Prompt instructions alone cannot guarantee this, so the backend enforces it:
 | `listCases` | `GET /cases` | Staff |
 | `getCase` | `GET /cases/{id}` | Staff |
 | `updateCase` | `PATCH /cases/{id}` | Staff; records decisions |
+| `analyseCase` | `POST /cases/{id}/analysis` | Staff; also runs by itself for new cases |
+| `draftReply` | `POST /cases/{id}/draft` | Staff |
 | `login` | `POST /auth/login` | Anyone; limited to 10 attempts per 15 minutes |
 
 `GET /cases/{id}/status` is added to the original endpoint list so the "Check refund status" action never exposes the full case. The chat asks for the order email as well as the ID, because an order ID alone is easy to guess.
@@ -120,6 +122,8 @@ A refund needs both the rules and a person: nobody, including a manager, can app
 - **Region:** Frankfurt. The model was not in the Mumbai, Tokyo or Toronto catalogues when checked.
 - **API:** the chat endpoint. The older text generation endpoint is scheduled for removal in March 2027.
 - **Confidence:** the model's own confidence is unreliable, and IBM no longer returns token probabilities for shared models. The dashboard shows high, medium or low from checks in code: does the value appear in the message, does the order exist, did the first response pass validation?
+- **Blanks only:** extracted values fill empty fields. They never replace what the customer chose or staff corrected. An order ID, or the condition "unopened", is used only if the customer's own words support it.
+- **Drafts:** the draft prompt never contains the customer's message, so a message cannot steer the reply. If a draft fails the safety check twice, or watsonx.ai is down, fixed text is used.
 - **Languages:** Hindi and Telugu are not on IBM's supported list for this model. Mixed-language tests will report whatever accuracy they show.
 - **Photos:** shown to the human reviewer only. No model analyses them.
 

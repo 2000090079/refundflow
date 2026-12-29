@@ -38,10 +38,10 @@ cd backend && npm install && npm run seed
 
 1. Open [Apply the Blueprint](https://render.com/deploy?repo=https://github.com/2000090079/refundflow) and allow access to this repository.
 2. Set `PUBLIC_BASE_URL` to the service's own address. Check that the address really is yours: names on `onrender.com` are shared, and IBM sends API keys to this address.
-3. Enter `DATABASE_URL`, `ORCHESTRATOR_API_KEY`, `ASSISTANT_API_KEY` and `SESSION_SECRET`. To paste all four at once, run the command below, then use **Environment > Edit > Add variable > Import from .env**.
+3. Enter `DATABASE_URL`, `ORCHESTRATOR_API_KEY`, `ASSISTANT_API_KEY` and `SESSION_SECRET`. The three `WATSONX` values are optional; without them the AI steps are off. To paste everything at once, run the command below, then use **Environment > Edit > Add variable > Import from .env**.
 
 ```bash
-grep -E '^(DATABASE_URL|ORCHESTRATOR_API_KEY|ASSISTANT_API_KEY|SESSION_SECRET)=' .env | pbcopy
+grep -E '^(DATABASE_URL|ORCHESTRATOR_API_KEY|ASSISTANT_API_KEY|SESSION_SECRET|WATSONX_API_KEY|WATSONX_PROJECT_ID)=' .env | pbcopy
 ```
 
 4. Choose **Save and deploy**. Each push to `main` deploys again, and database migrations run at startup.
