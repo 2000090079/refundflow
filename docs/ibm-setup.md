@@ -32,11 +32,10 @@ If only paid plans appear, stop there. The design has a fallback.
 
 | Variable | Value |
 |---|---|
-| `WATSONX_AI_AUTH_TYPE` | `iam` |
-| `WATSONX_AI_APIKEY` | Your IBM Cloud API key |
-| `WATSONX_AI_PROJECT_ID` | Your project ID |
-| `WATSONX_AI_SERVICE_URL` | `https://us-south.ml.cloud.ibm.com` for Dallas |
-| `WATSONX_AI_MODEL_ID` | `ibm/granite-4-h-small` |
+| `WATSONX_API_KEY` | Your IBM Cloud API key |
+| `WATSONX_PROJECT_ID` | Your project ID |
+| `WATSONX_URL` | `https://us-south.ml.cloud.ibm.com` for Dallas |
+| `WATSONX_MODEL_ID` | `ibm/granite-4-h-small` |
 
 ## 3. Customer chat
 
