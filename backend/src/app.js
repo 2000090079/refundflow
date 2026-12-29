@@ -50,12 +50,15 @@ function createApp({ pool, config, log = (entry) => console.log(JSON.stringify(e
   app.set('trust proxy', config.TRUST_PROXY);
   app.use(requestLog(log), helmet());
 
-  app.get('/health', async (_req, res) => {
+  // Hosts call this every few seconds, so it must not wake a sleeping database.
+  app.get('/health', (_req, res) => res.json({ status: 'ok' }));
+
+  app.use(limiter(60_000, limits.api ?? 120));
+
+  app.get('/health/db', async (_req, res) => {
     await pool.query('SELECT 1');
     res.json({ status: 'ok' });
   });
-
-  app.use(limiter(60_000, limits.api ?? 120));
   app.use(express.json({ limit: '50kb' }));
 
   app.get('/openapi.json', (_req, res) => res.json(buildSpec(config.PUBLIC_BASE_URL)));

@@ -246,7 +246,12 @@ describe('records and limits', () => {
     expect(statuses).toEqual([200, 200, 429]);
   });
 
-  test('health check works', async () => {
+  test('health checks work, and the frequent one never touches the database', async () => {
+    const query = jest.spyOn(t.pool, 'query');
     expect((await request(t.app).get('/health')).body).toEqual({ status: 'ok' });
+    expect(query).not.toHaveBeenCalled();
+    expect((await request(t.app).get('/health/db')).body).toEqual({ status: 'ok' });
+    expect(query).toHaveBeenCalledTimes(1);
+    query.mockRestore();
   });
 });
