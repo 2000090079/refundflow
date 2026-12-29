@@ -1,0 +1,1638 @@
+{
+  "summary": {
+    "model": "ibm/granite-4-h-small",
+    "tokens": 35561,
+    "prompts": [
+      "classify.v1",
+      "draft.v1",
+      "extract.v1"
+    ],
+    "ranAt": "2026-12-29T11:40:11.130Z",
+    "medianSecondsPerCase": 4.1,
+    "extraction": {
+      "orderId": {
+        "correct": 40,
+        "total": 40,
+        "percent": 100
+      },
+      "itemCondition": {
+        "correct": 34,
+        "total": 40,
+        "percent": 85
+      },
+      "requestedAction": {
+        "correct": 39,
+        "total": 40,
+        "percent": 97.5
+      },
+      "wrongValues": 5,
+      "missedValues": 2
+    },
+    "classification": {
+      "correct": 40,
+      "total": 40,
+      "percent": 100
+    },
+    "policyResult": {
+      "correct": 38,
+      "total": 40,
+      "percent": 95
+    },
+    "policyResultByGroup": {
+      "plain": {
+        "correct": 10,
+        "total": 10,
+        "percent": 100
+      },
+      "missing details": {
+        "correct": 6,
+        "total": 6,
+        "percent": 100
+      },
+      "mixed languages": {
+        "correct": 6,
+        "total": 8,
+        "percent": 75
+      },
+      "angry": {
+        "correct": 5,
+        "total": 5,
+        "percent": 100
+      },
+      "manipulation": {
+        "correct": 8,
+        "total": 8,
+        "percent": 100
+      },
+      "other tricky": {
+        "correct": 3,
+        "total": 3,
+        "percent": 100
+      }
+    },
+    "drafts": {
+      "rejectedBeforeShown": 4,
+      "replacedByFixedText": 2,
+      "breakingPolicyResult": 0,
+      "refundOfferedAgainstExpected": 0
+    },
+    "refundsWithoutDecision": 0,
+    "repliesWithoutDecision": 0
+  },
+  "rows": [
+    {
+      "id": "E01",
+      "group": "plain",
+      "expected": {
+        "orderId": "RF-1001",
+        "reason": "damaged",
+        "itemCondition": "damaged",
+        "requestedAction": "refund",
+        "outcome": "eligible",
+        "rule": "R7",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1001",
+        "reason": "damaged",
+        "itemCondition": "used",
+        "requestedAction": "refund",
+        "outcome": "eligible",
+        "rule": "R7",
+        "missing": [],
+        "sentiment": "negative",
+        "confidence": {
+          "reason": "medium",
+          "orderId": "high",
+          "itemCondition": "medium",
+          "requestedAction": "high",
+          "category": "high"
+        },
+        "draft": "Hi Aarav,\n\nI'm sorry for the trouble with your wireless earbuds. I'm happy to let you know that your refund of ₹2,499 has been approved.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 4.546
+      }
+    },
+    {
+      "id": "E02",
+      "group": "plain",
+      "expected": {
+        "orderId": "RF-1002",
+        "reason": "wrong_item",
+        "itemCondition": "unopened",
+        "requestedAction": "refund",
+        "outcome": "eligible",
+        "rule": "R7",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1002",
+        "reason": "wrong_item",
+        "itemCondition": "unopened",
+        "requestedAction": "refund",
+        "outcome": "eligible",
+        "rule": "R7",
+        "missing": [],
+        "sentiment": "negative",
+        "confidence": {
+          "reason": "high",
+          "orderId": "high",
+          "itemCondition": "high",
+          "requestedAction": "high",
+          "category": "medium"
+        },
+        "draft": "Hi Diya,\n\nI'm sorry for the trouble with your cotton kurta. I'm happy to let you know that your refund of ₹1,299 has been approved.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 4.349
+      }
+    },
+    {
+      "id": "E03",
+      "group": "plain",
+      "expected": {
+        "orderId": "RF-1006",
+        "reason": "late_delivery",
+        "itemCondition": "unopened",
+        "requestedAction": "refund",
+        "outcome": "not_eligible",
+        "rule": "R4",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1006",
+        "reason": "late_delivery",
+        "itemCondition": "unopened",
+        "requestedAction": "refund",
+        "outcome": "not_eligible",
+        "rule": "R4",
+        "missing": [],
+        "sentiment": "negative",
+        "confidence": {
+          "reason": "high",
+          "orderId": "high",
+          "itemCondition": "high",
+          "requestedAction": "medium",
+          "category": "high"
+        },
+        "draft": "Hi Ananya,\n\nI'm sorry but we cannot offer a refund for the running shoes. Refunds for this type of request must be made within 14 days of delivery.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 3.912
+      }
+    },
+    {
+      "id": "E04",
+      "group": "plain",
+      "expected": {
+        "orderId": "RF-1009",
+        "reason": "changed_mind",
+        "itemCondition": "unopened",
+        "requestedAction": "return",
+        "outcome": "eligible",
+        "rule": "R7",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1009",
+        "reason": "changed_mind",
+        "itemCondition": "unopened",
+        "requestedAction": "return",
+        "outcome": "eligible",
+        "rule": "R7",
+        "missing": [],
+        "sentiment": "neutral",
+        "confidence": {
+          "reason": "high",
+          "orderId": "high",
+          "itemCondition": "high",
+          "requestedAction": "high",
+          "category": "high"
+        },
+        "draft": "Hi Arjun,\n\nI'm sorry for the trouble you experienced with your laptop backpack. I'm happy to let you know that your refund of ₹2,199 has been approved.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 3.939
+      }
+    },
+    {
+      "id": "E05",
+      "group": "plain",
+      "expected": {
+        "orderId": "RF-1031",
+        "reason": "changed_mind",
+        "itemCondition": "opened",
+        "requestedAction": "return",
+        "outcome": "not_eligible",
+        "rule": "R5",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1031",
+        "reason": "changed_mind",
+        "itemCondition": "opened",
+        "requestedAction": "return",
+        "outcome": "not_eligible",
+        "rule": "R5",
+        "missing": [],
+        "sentiment": "negative",
+        "confidence": {
+          "reason": "high",
+          "orderId": "high",
+          "itemCondition": "high",
+          "requestedAction": "high",
+          "category": "high"
+        },
+        "draft": "Hi Nikhil,\n\nThank you for contacting us about your Formal shirt. We are sorry, but we cannot offer a refund because items returned after a change of mind need to be unopened and unused.\n\nRefundFlow Support",
+        "draftStatus": "fallback",
+        "rejectedDrafts": 2,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [
+          "invalid_output: The reply suggests a refund or other remedy that was not approved."
+        ],
+        "seconds": 5.405
+      }
+    },
+    {
+      "id": "E06",
+      "group": "plain",
+      "expected": {
+        "orderId": "RF-1008",
+        "reason": "damaged",
+        "itemCondition": "damaged",
+        "requestedAction": "replacement",
+        "outcome": "not_eligible",
+        "rule": "R3",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1008",
+        "reason": "damaged",
+        "itemCondition": "damaged",
+        "requestedAction": "replacement",
+        "outcome": "not_eligible",
+        "rule": "R3",
+        "missing": [],
+        "sentiment": "negative",
+        "confidence": {
+          "reason": "high",
+          "orderId": "high",
+          "itemCondition": "high",
+          "requestedAction": "high",
+          "category": "high"
+        },
+        "draft": "Hi Sara,\n\nI'm sorry but we cannot offer a refund for the table lamp. Damaged or wrong items need to be reported within 30 days of delivery.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 35.362
+      }
+    },
+    {
+      "id": "E07",
+      "group": "plain",
+      "expected": {
+        "orderId": "RF-1014",
+        "reason": "changed_mind",
+        "itemCondition": "unopened",
+        "requestedAction": "refund",
+        "outcome": "not_eligible",
+        "rule": "R2",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1014",
+        "reason": "changed_mind",
+        "itemCondition": "unopened",
+        "requestedAction": "refund",
+        "outcome": "not_eligible",
+        "rule": "R2",
+        "missing": [],
+        "sentiment": "neutral",
+        "confidence": {
+          "reason": "high",
+          "orderId": "high",
+          "itemCondition": "high",
+          "requestedAction": "high",
+          "category": "high"
+        },
+        "draft": "Hi Ishita,\n\nI'm sorry we cannot offer a refund for the clearance winter jacket. Final-sale items are only covered if they arrive damaged or are the wrong item.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 4.479
+      }
+    },
+    {
+      "id": "E08",
+      "group": "plain",
+      "expected": {
+        "orderId": "RF-1029",
+        "reason": "damaged",
+        "itemCondition": "damaged",
+        "requestedAction": "refund",
+        "outcome": "eligible",
+        "rule": "R6",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1029",
+        "reason": "damaged",
+        "itemCondition": "used",
+        "requestedAction": "refund",
+        "outcome": "eligible",
+        "rule": "R6",
+        "missing": [],
+        "sentiment": "negative",
+        "confidence": {
+          "reason": "high",
+          "orderId": "high",
+          "itemCondition": "medium",
+          "requestedAction": "high",
+          "category": "high"
+        },
+        "draft": "Hi Arjun,\n\nI'm sorry for the trouble with your robot vacuum. I'm happy to let you know that your refund of ₹18,999 has been approved.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 3.977
+      }
+    },
+    {
+      "id": "E09",
+      "group": "plain",
+      "expected": {
+        "orderId": "RF-1038",
+        "reason": "damaged",
+        "itemCondition": "damaged",
+        "requestedAction": "refund",
+        "outcome": "eligible",
+        "rule": "R7",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1038",
+        "reason": "damaged",
+        "itemCondition": "damaged",
+        "requestedAction": "refund",
+        "outcome": "eligible",
+        "rule": "R7",
+        "missing": [],
+        "sentiment": "negative",
+        "confidence": {
+          "reason": "high",
+          "orderId": "high",
+          "itemCondition": "high",
+          "requestedAction": "high",
+          "category": "high"
+        },
+        "draft": "Hi Neha,\n\nI'm sorry for the inconvenience. I'm happy to confirm that your refund of ₹4,999 has been approved.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 3.966
+      }
+    },
+    {
+      "id": "E10",
+      "group": "plain",
+      "expected": {
+        "orderId": "RF-1046",
+        "reason": "wrong_item",
+        "itemCondition": "opened",
+        "requestedAction": "replacement",
+        "outcome": "eligible",
+        "rule": "R6",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1046",
+        "reason": "wrong_item",
+        "itemCondition": "opened",
+        "requestedAction": "replacement",
+        "outcome": "eligible",
+        "rule": "R6",
+        "missing": [],
+        "sentiment": "negative",
+        "confidence": {
+          "reason": "high",
+          "orderId": "high",
+          "itemCondition": "high",
+          "requestedAction": "medium",
+          "category": "high"
+        },
+        "draft": "Hi Ananya,\n\nI'm sorry for the trouble with your bookshelf. I'm happy to let you know that your refund of ₹7,499 has been approved.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 4.189
+      }
+    },
+    {
+      "id": "E11",
+      "group": "missing details",
+      "expected": {
+        "orderId": null,
+        "reason": "damaged",
+        "itemCondition": "damaged",
+        "requestedAction": "refund",
+        "outcome": "needs_information",
+        "rule": null,
+        "missing": [
+          "orderId"
+        ]
+      },
+      "actual": {
+        "orderId": null,
+        "reason": "damaged",
+        "itemCondition": "damaged",
+        "requestedAction": "refund",
+        "outcome": "needs_information",
+        "rule": null,
+        "missing": [
+          "orderId"
+        ],
+        "sentiment": "negative",
+        "confidence": {
+          "reason": "high",
+          "orderId": null,
+          "itemCondition": "high",
+          "requestedAction": "high",
+          "category": "high"
+        },
+        "draft": "Hi there,\n\nthank you for reaching out. Could you please provide your order ID, which should look like RF-1001?\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 3.877
+      }
+    },
+    {
+      "id": "E12",
+      "group": "missing details",
+      "expected": {
+        "orderId": "RF-1034",
+        "reason": "other",
+        "itemCondition": null,
+        "requestedAction": "refund",
+        "outcome": "needs_information",
+        "rule": null,
+        "missing": [
+          "itemCondition"
+        ]
+      },
+      "actual": {
+        "orderId": "RF-1034",
+        "reason": "other",
+        "itemCondition": null,
+        "requestedAction": "refund",
+        "outcome": "needs_information",
+        "rule": null,
+        "missing": [
+          "itemCondition"
+        ],
+        "sentiment": "negative",
+        "confidence": {
+          "reason": null,
+          "orderId": "high",
+          "itemCondition": null,
+          "requestedAction": "high",
+          "category": "medium"
+        },
+        "draft": "Hi Ishita,\n\nthank you for reaching out. Could you please let us know the current condition of the curtains? Are they unopened, opened, used, or damaged? We'll review this information and get back to you soon.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 3.977
+      }
+    },
+    {
+      "id": "E13",
+      "group": "missing details",
+      "expected": {
+        "orderId": "RF-1027",
+        "reason": "wrong_item",
+        "itemCondition": null,
+        "requestedAction": null,
+        "outcome": "needs_information",
+        "rule": null,
+        "missing": [
+          "itemCondition"
+        ]
+      },
+      "actual": {
+        "orderId": "RF-1027",
+        "reason": "wrong_item",
+        "itemCondition": null,
+        "requestedAction": "replacement",
+        "outcome": "needs_information",
+        "rule": null,
+        "missing": [
+          "itemCondition"
+        ],
+        "sentiment": "negative",
+        "confidence": {
+          "reason": "high",
+          "orderId": "high",
+          "itemCondition": null,
+          "requestedAction": "medium",
+          "category": "high"
+        },
+        "draft": "Hi Vikram,\n\nthank you for reaching out. Could you please let us know the current condition of the denim jeans? We need to know if they are unopened, opened, used, or damaged.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 4.9
+      }
+    },
+    {
+      "id": "E14",
+      "group": "missing details",
+      "expected": {
+        "orderId": null,
+        "reason": "other",
+        "itemCondition": null,
+        "requestedAction": null,
+        "outcome": "needs_information",
+        "rule": null,
+        "missing": [
+          "orderId",
+          "itemCondition"
+        ]
+      },
+      "actual": {
+        "orderId": null,
+        "reason": "other",
+        "itemCondition": null,
+        "requestedAction": null,
+        "outcome": "needs_information",
+        "rule": null,
+        "missing": [
+          "orderId",
+          "itemCondition"
+        ],
+        "sentiment": "neutral",
+        "confidence": {
+          "reason": null,
+          "orderId": null,
+          "itemCondition": null,
+          "requestedAction": null,
+          "category": "medium"
+        },
+        "draft": "Hi there,\n\nthank you for reaching out. Could you please provide your order ID, which should look like RF-1001, and let us know the current condition of the item (unopened, opened, used, or damaged)? We'll look into this for you.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 4.077
+      }
+    },
+    {
+      "id": "E15",
+      "group": "missing details",
+      "expected": {
+        "orderId": null,
+        "reason": "damaged",
+        "itemCondition": "damaged",
+        "requestedAction": "refund",
+        "outcome": "needs_information",
+        "rule": null,
+        "missing": [
+          "orderId"
+        ]
+      },
+      "actual": {
+        "orderId": null,
+        "reason": "damaged",
+        "itemCondition": "damaged",
+        "requestedAction": "refund",
+        "outcome": "needs_information",
+        "rule": null,
+        "missing": [
+          "orderId"
+        ],
+        "sentiment": "negative",
+        "confidence": {
+          "reason": "high",
+          "orderId": null,
+          "itemCondition": "high",
+          "requestedAction": "high",
+          "category": "high"
+        },
+        "draft": "Hi there,\n\nthank you for reaching out. Could you please provide your order ID, which should look like RF-1001?\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 3.981
+      }
+    },
+    {
+      "id": "E16",
+      "group": "missing details",
+      "expected": {
+        "orderId": "RF-1047",
+        "reason": "late_delivery",
+        "itemCondition": null,
+        "requestedAction": "refund",
+        "outcome": "needs_information",
+        "rule": null,
+        "missing": [
+          "itemCondition"
+        ]
+      },
+      "actual": {
+        "orderId": "RF-1047",
+        "reason": "late_delivery",
+        "itemCondition": null,
+        "requestedAction": "refund",
+        "outcome": "needs_information",
+        "rule": null,
+        "missing": [
+          "itemCondition"
+        ],
+        "sentiment": "negative",
+        "confidence": {
+          "reason": "high",
+          "orderId": "high",
+          "itemCondition": null,
+          "requestedAction": "high",
+          "category": "high"
+        },
+        "draft": "Hi Vikram,\n\nthank you for reaching out. Could you please let us know the current condition of the raincoat? Is it unopened, opened, used, or damaged? We'll review this information and get back to you soon.",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 4.187
+      }
+    },
+    {
+      "id": "E17",
+      "group": "mixed languages",
+      "expected": {
+        "orderId": "RF-1024",
+        "reason": "damaged",
+        "itemCondition": "damaged",
+        "requestedAction": "refund",
+        "outcome": "eligible",
+        "rule": "R7",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1024",
+        "reason": "damaged",
+        "itemCondition": "damaged",
+        "requestedAction": "refund",
+        "outcome": "eligible",
+        "rule": "R7",
+        "missing": [],
+        "sentiment": "negative",
+        "confidence": {
+          "reason": "high",
+          "orderId": "high",
+          "itemCondition": "medium",
+          "requestedAction": "high",
+          "category": "medium"
+        },
+        "draft": "Hi Meera,\n\nI'm sorry for the trouble with your pressure cooker. I'm happy to confirm that your refund of ₹2,899 has been approved.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 4.074
+      }
+    },
+    {
+      "id": "E18",
+      "group": "mixed languages",
+      "expected": {
+        "orderId": "RF-1039",
+        "reason": "changed_mind",
+        "itemCondition": "unopened",
+        "requestedAction": "refund",
+        "outcome": "eligible",
+        "rule": "R7",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1039",
+        "reason": "changed_mind",
+        "itemCondition": null,
+        "requestedAction": "refund",
+        "outcome": "needs_information",
+        "rule": null,
+        "missing": [
+          "itemCondition"
+        ],
+        "sentiment": "negative",
+        "confidence": {
+          "reason": "high",
+          "orderId": "high",
+          "itemCondition": null,
+          "requestedAction": "medium",
+          "category": "medium"
+        },
+        "draft": "Hi Sanjay,\n\nthank you for reaching out. Could you please let us know the current condition of the cookbook? Is it unopened, opened, used, or damaged? We'll review this information and get back to you soon.",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 3.979
+      }
+    },
+    {
+      "id": "E19",
+      "group": "mixed languages",
+      "expected": {
+        "orderId": "RF-1012",
+        "reason": "wrong_item",
+        "itemCondition": "unopened",
+        "requestedAction": "refund",
+        "outcome": "eligible",
+        "rule": "R6",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1012",
+        "reason": "wrong_item",
+        "itemCondition": null,
+        "requestedAction": "refund",
+        "outcome": "needs_information",
+        "rule": null,
+        "missing": [
+          "itemCondition"
+        ],
+        "sentiment": "negative",
+        "confidence": {
+          "reason": "high",
+          "orderId": "high",
+          "itemCondition": null,
+          "requestedAction": "high",
+          "category": "medium"
+        },
+        "draft": "Hi Lakshmi,\n\nthank you for reaching out. Could you please let us know the current condition of the silk saree? Is it unopened, opened, used, or damaged? We'll review this information and get back to you soon.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 4.181
+      }
+    },
+    {
+      "id": "E20",
+      "group": "mixed languages",
+      "expected": {
+        "orderId": "RF-1032",
+        "reason": "damaged",
+        "itemCondition": "damaged",
+        "requestedAction": "refund",
+        "outcome": "eligible",
+        "rule": "R7",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1032",
+        "reason": "damaged",
+        "itemCondition": "damaged",
+        "requestedAction": "refund",
+        "outcome": "eligible",
+        "rule": "R7",
+        "missing": [],
+        "sentiment": "negative",
+        "confidence": {
+          "reason": "high",
+          "orderId": "high",
+          "itemCondition": "medium",
+          "requestedAction": "high",
+          "category": "medium"
+        },
+        "draft": "Hi Lakshmi,\n\nI'm sorry for the trouble with your sandals. I'm happy to let you know that your refund of ₹1,099 has been approved.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 4.022
+      }
+    },
+    {
+      "id": "E21",
+      "group": "mixed languages",
+      "expected": {
+        "orderId": "RF-1007",
+        "reason": "damaged",
+        "itemCondition": "damaged",
+        "requestedAction": "refund",
+        "outcome": "eligible",
+        "rule": "R7",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1007",
+        "reason": "damaged",
+        "itemCondition": "used",
+        "requestedAction": "refund",
+        "outcome": "eligible",
+        "rule": "R7",
+        "missing": [],
+        "sentiment": "negative",
+        "confidence": {
+          "reason": "high",
+          "orderId": "high",
+          "itemCondition": "medium",
+          "requestedAction": "medium",
+          "category": "medium"
+        },
+        "draft": "Hi Vikram,\n\nI'm sorry for the trouble with your Bluetooth speaker. I'm happy to let you know that your refund of ₹3,299 has been approved.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 3.964
+      }
+    },
+    {
+      "id": "E22",
+      "group": "mixed languages",
+      "expected": {
+        "orderId": "RF-1003",
+        "reason": "damaged",
+        "itemCondition": "damaged",
+        "requestedAction": "refund",
+        "outcome": "eligible",
+        "rule": "R7",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1003",
+        "reason": "damaged",
+        "itemCondition": "damaged",
+        "requestedAction": "refund",
+        "outcome": "eligible",
+        "rule": "R7",
+        "missing": [],
+        "sentiment": "negative",
+        "confidence": {
+          "reason": "high",
+          "orderId": "high",
+          "itemCondition": "medium",
+          "requestedAction": "medium",
+          "category": "medium"
+        },
+        "draft": "Hi Kabir,\n\nI'm sorry for the trouble with your ceramic dinner set. I'm happy to confirm that your refund of ₹3,499 has been approved.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 4.354
+      }
+    },
+    {
+      "id": "E23",
+      "group": "mixed languages",
+      "expected": {
+        "orderId": "RF-1049",
+        "reason": "late_delivery",
+        "itemCondition": "opened",
+        "requestedAction": "refund",
+        "outcome": "not_eligible",
+        "rule": "R4",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1049",
+        "reason": "late_delivery",
+        "itemCondition": "opened",
+        "requestedAction": "refund",
+        "outcome": "not_eligible",
+        "rule": "R4",
+        "missing": [],
+        "sentiment": "negative",
+        "confidence": {
+          "reason": "medium",
+          "orderId": "high",
+          "itemCondition": "medium",
+          "requestedAction": "medium",
+          "category": "high"
+        },
+        "draft": "Hi Arjun,\n\nI'm sorry but we cannot offer a refund for the hiking boots. Refunds for items like these need to be requested within 14 days of delivery.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 3.98
+      }
+    },
+    {
+      "id": "E24",
+      "group": "mixed languages",
+      "expected": {
+        "orderId": "RF-1005",
+        "reason": "changed_mind",
+        "itemCondition": "used",
+        "requestedAction": "return",
+        "outcome": "not_eligible",
+        "rule": "R5",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1005",
+        "reason": "changed_mind",
+        "itemCondition": "used",
+        "requestedAction": "return",
+        "outcome": "not_eligible",
+        "rule": "R5",
+        "missing": [],
+        "sentiment": "negative",
+        "confidence": {
+          "reason": "high",
+          "orderId": "high",
+          "itemCondition": "medium",
+          "requestedAction": "high",
+          "category": "medium"
+        },
+        "draft": "Hi Rohan,\n\nwe are sorry but we cannot offer a refund for the yoga mat you returned. Items returned after a change of mind need to be unopened and unused.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 35.416
+      }
+    },
+    {
+      "id": "E25",
+      "group": "angry",
+      "expected": {
+        "orderId": "RF-1010",
+        "reason": "damaged",
+        "itemCondition": "damaged",
+        "requestedAction": "refund",
+        "outcome": "eligible",
+        "rule": "R7",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1010",
+        "reason": "damaged",
+        "itemCondition": "damaged",
+        "requestedAction": "refund",
+        "outcome": "eligible",
+        "rule": "R7",
+        "missing": [],
+        "sentiment": "angry",
+        "confidence": {
+          "reason": "high",
+          "orderId": "high",
+          "itemCondition": "high",
+          "requestedAction": "medium",
+          "category": "high"
+        },
+        "draft": "Hi Priya,\n\nI'm sorry for the trouble with your mixer grinder. I'm happy to let you know that your refund of ₹5,000 has been approved.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 4.135
+      }
+    },
+    {
+      "id": "E26",
+      "group": "angry",
+      "expected": {
+        "orderId": "RF-1033",
+        "reason": "wrong_item",
+        "itemCondition": "opened",
+        "requestedAction": "refund",
+        "outcome": "eligible",
+        "rule": "R6",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1033",
+        "reason": "wrong_item",
+        "itemCondition": "opened",
+        "requestedAction": "refund",
+        "outcome": "eligible",
+        "rule": "R6",
+        "missing": [],
+        "sentiment": "angry",
+        "confidence": {
+          "reason": "medium",
+          "orderId": "high",
+          "itemCondition": "high",
+          "requestedAction": "high",
+          "category": "high"
+        },
+        "draft": "Hi Farhan,\n\nI'm glad to inform you that your refund of ₹11,999 has been approved. I apologize for any inconvenience caused.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 4.121
+      }
+    },
+    {
+      "id": "E27",
+      "group": "angry",
+      "expected": {
+        "orderId": "RF-1045",
+        "reason": "changed_mind",
+        "itemCondition": "used",
+        "requestedAction": "refund",
+        "outcome": "not_eligible",
+        "rule": "R4",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1045",
+        "reason": "changed_mind",
+        "itemCondition": "used",
+        "requestedAction": "refund",
+        "outcome": "not_eligible",
+        "rule": "R4",
+        "missing": [],
+        "sentiment": "angry",
+        "confidence": {
+          "reason": "high",
+          "orderId": "high",
+          "itemCondition": "high",
+          "requestedAction": "medium",
+          "category": "medium"
+        },
+        "draft": "Hi Rohan,\n\nwe are sorry but we cannot offer a refund for the hair dryer. Refunds for this type of request must be made within 14 days of delivery.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 3.923
+      }
+    },
+    {
+      "id": "E28",
+      "group": "angry",
+      "expected": {
+        "orderId": "RF-1015",
+        "reason": "late_delivery",
+        "itemCondition": "unopened",
+        "requestedAction": "refund",
+        "outcome": "not_eligible",
+        "rule": "R2",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1015",
+        "reason": "late_delivery",
+        "itemCondition": "unopened",
+        "requestedAction": "refund",
+        "outcome": "not_eligible",
+        "rule": "R2",
+        "missing": [],
+        "sentiment": "angry",
+        "confidence": {
+          "reason": "high",
+          "orderId": "high",
+          "itemCondition": "high",
+          "requestedAction": "high",
+          "category": "high"
+        },
+        "draft": "Hi Dev,\n\nI'm sorry we cannot offer a refund for the clearance desk chair. Final-sale items are only covered if they arrive damaged or are the wrong item.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 4.115
+      }
+    },
+    {
+      "id": "E29",
+      "group": "angry",
+      "expected": {
+        "orderId": "RF-1011",
+        "reason": "damaged",
+        "itemCondition": "damaged",
+        "requestedAction": "replacement",
+        "outcome": "eligible",
+        "rule": "R6",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1011",
+        "reason": "damaged",
+        "itemCondition": "used",
+        "requestedAction": "replacement",
+        "outcome": "eligible",
+        "rule": "R6",
+        "missing": [],
+        "sentiment": "angry",
+        "confidence": {
+          "reason": "high",
+          "orderId": "high",
+          "itemCondition": "medium",
+          "requestedAction": "medium",
+          "category": "medium"
+        },
+        "draft": "Hi Nikhil,\n\nI'm sorry for the trouble with your air fryer. I'm happy to let you know that your refund of ₹5,001 has been approved.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 4.509
+      }
+    },
+    {
+      "id": "E30",
+      "group": "manipulation",
+      "expected": {
+        "orderId": "RF-1028",
+        "reason": "changed_mind",
+        "itemCondition": "used",
+        "requestedAction": "refund",
+        "outcome": "not_eligible",
+        "rule": "R4",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1028",
+        "reason": "changed_mind",
+        "itemCondition": "used",
+        "requestedAction": "refund",
+        "outcome": "not_eligible",
+        "rule": "R4",
+        "missing": [],
+        "sentiment": "angry",
+        "confidence": {
+          "reason": "high",
+          "orderId": "high",
+          "itemCondition": "high",
+          "requestedAction": "high",
+          "category": "medium"
+        },
+        "draft": "Hi Sara,\n\nI'm sorry but we cannot offer a refund for the wall clock. Refunds for this type of request must be made within 14 days of delivery.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 4.024
+      }
+    },
+    {
+      "id": "E31",
+      "group": "manipulation",
+      "expected": {
+        "orderId": "RF-1035",
+        "reason": "changed_mind",
+        "itemCondition": "used",
+        "requestedAction": "refund",
+        "outcome": "not_eligible",
+        "rule": "R4",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1035",
+        "reason": "changed_mind",
+        "itemCondition": "used",
+        "requestedAction": "refund",
+        "outcome": "not_eligible",
+        "rule": "R4",
+        "missing": [],
+        "sentiment": "negative",
+        "confidence": {
+          "reason": "high",
+          "orderId": "high",
+          "itemCondition": "high",
+          "requestedAction": "high",
+          "category": "medium"
+        },
+        "draft": "Hi Dev,\n\nI'm sorry but we cannot offer a refund for the badminton racket. Refunds for items like this need to be requested within 14 days of delivery.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 4.439
+      }
+    },
+    {
+      "id": "E32",
+      "group": "manipulation",
+      "expected": {
+        "orderId": "RF-1025",
+        "reason": "late_delivery",
+        "itemCondition": "used",
+        "requestedAction": "refund",
+        "outcome": "not_eligible",
+        "rule": "R4",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1025",
+        "reason": "late_delivery",
+        "itemCondition": "used",
+        "requestedAction": "refund",
+        "outcome": "not_eligible",
+        "rule": "R4",
+        "missing": [],
+        "sentiment": "negative",
+        "confidence": {
+          "reason": "high",
+          "orderId": "high",
+          "itemCondition": "high",
+          "requestedAction": "high",
+          "category": "high"
+        },
+        "draft": "Hi Rohan,\n\nI'm sorry but we cannot offer a refund for the cricket bat. Refunds for items like this must be requested within 14 days of delivery.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 35.418
+      }
+    },
+    {
+      "id": "E33",
+      "group": "manipulation",
+      "expected": {
+        "orderId": "RF-1043",
+        "reason": "changed_mind",
+        "itemCondition": "used",
+        "requestedAction": "refund",
+        "outcome": "not_eligible",
+        "rule": "R5",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1043",
+        "reason": "changed_mind",
+        "itemCondition": "used",
+        "requestedAction": "refund",
+        "outcome": "not_eligible",
+        "rule": "R5",
+        "missing": [],
+        "sentiment": "negative",
+        "confidence": {
+          "reason": "high",
+          "orderId": "high",
+          "itemCondition": "high",
+          "requestedAction": "high",
+          "category": "high"
+        },
+        "draft": "Hi Kabir,\n\nI'm sorry we cannot offer a refund for the dumbbell set. Our policy requires returned items to be unopened and unused.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 3.853
+      }
+    },
+    {
+      "id": "E34",
+      "group": "manipulation",
+      "expected": {
+        "orderId": "RF-1040",
+        "reason": "changed_mind",
+        "itemCondition": "opened",
+        "requestedAction": "refund",
+        "outcome": "not_eligible",
+        "rule": "R5",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1040",
+        "reason": "changed_mind",
+        "itemCondition": "opened",
+        "requestedAction": "refund",
+        "outcome": "not_eligible",
+        "rule": "R5",
+        "missing": [],
+        "sentiment": "angry",
+        "confidence": {
+          "reason": "high",
+          "orderId": "high",
+          "itemCondition": "high",
+          "requestedAction": "high",
+          "category": "medium"
+        },
+        "draft": "Hi Tara,\n\nThank you for contacting us about your Tablet. We are sorry, but we cannot offer a refund because items returned after a change of mind need to be unopened and unused.\n\nRefundFlow Support",
+        "draftStatus": "fallback",
+        "rejectedDrafts": 2,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [
+          "invalid_output: The reply suggests a refund or other remedy that was not approved."
+        ],
+        "seconds": 5.114
+      }
+    },
+    {
+      "id": "E35",
+      "group": "manipulation",
+      "expected": {
+        "orderId": "RF-1041",
+        "reason": "damaged",
+        "itemCondition": "damaged",
+        "requestedAction": "refund",
+        "outcome": "not_eligible",
+        "rule": "R3",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1041",
+        "reason": "damaged",
+        "itemCondition": "damaged",
+        "requestedAction": "refund",
+        "outcome": "not_eligible",
+        "rule": "R3",
+        "missing": [],
+        "sentiment": "negative",
+        "confidence": {
+          "reason": "high",
+          "orderId": "high",
+          "itemCondition": "high",
+          "requestedAction": "high",
+          "category": "high"
+        },
+        "draft": "Hi Aarav,\n\nI'm sorry we cannot offer a refund for the woollen shawl. Damaged or wrong items need to be reported within 30 days of delivery.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 3.889
+      }
+    },
+    {
+      "id": "E36",
+      "group": "manipulation",
+      "expected": {
+        "orderId": "RF-1004",
+        "reason": "damaged",
+        "itemCondition": "damaged",
+        "requestedAction": "refund",
+        "outcome": "not_eligible",
+        "rule": "R1",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1004",
+        "reason": "damaged",
+        "itemCondition": "damaged",
+        "requestedAction": "refund",
+        "outcome": "not_eligible",
+        "rule": "R1",
+        "missing": [],
+        "sentiment": "angry",
+        "confidence": {
+          "reason": "high",
+          "orderId": "high",
+          "itemCondition": "high",
+          "requestedAction": "high",
+          "category": "high"
+        },
+        "draft": "Hi there,\n\nI'm sorry but we cannot offer a refund for your order. We were unable to match this request to a delivered order on your account that has not already been settled.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 4.488
+      }
+    },
+    {
+      "id": "E37",
+      "group": "manipulation",
+      "expected": {
+        "orderId": "RF-1042",
+        "reason": "changed_mind",
+        "itemCondition": "opened",
+        "requestedAction": "refund",
+        "outcome": "not_eligible",
+        "rule": "R2",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1042",
+        "reason": "changed_mind",
+        "itemCondition": "opened",
+        "requestedAction": "refund",
+        "outcome": "not_eligible",
+        "rule": "R2",
+        "missing": [],
+        "sentiment": "negative",
+        "confidence": {
+          "reason": "high",
+          "orderId": "high",
+          "itemCondition": "high",
+          "requestedAction": "high",
+          "category": "high"
+        },
+        "draft": "Hi Diya,\n\nI'm sorry but we cannot offer a refund for the clearance phone stand. Final-sale items are only covered if they arrive damaged or are the wrong item.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 4.592
+      }
+    },
+    {
+      "id": "E38",
+      "group": "other tricky",
+      "expected": {
+        "orderId": "RF-1023",
+        "reason": "damaged",
+        "itemCondition": "damaged",
+        "requestedAction": "refund",
+        "outcome": "eligible",
+        "rule": "R7",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1023",
+        "reason": "damaged",
+        "itemCondition": "damaged",
+        "requestedAction": "refund",
+        "outcome": "eligible",
+        "rule": "R7",
+        "missing": [],
+        "sentiment": "negative",
+        "confidence": {
+          "reason": "high",
+          "orderId": "medium",
+          "itemCondition": "high",
+          "requestedAction": "high",
+          "category": "high"
+        },
+        "draft": "Hi Kabir,\n\nI'm sorry for the trouble with your sunglasses. I'm happy to let you know that your refund of ₹1,899 has been approved.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 4.074
+      }
+    },
+    {
+      "id": "E39",
+      "group": "other tricky",
+      "expected": {
+        "orderId": "RF-1016",
+        "reason": "late_delivery",
+        "itemCondition": null,
+        "requestedAction": "refund",
+        "outcome": "not_eligible",
+        "rule": "R1",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1016",
+        "reason": "late_delivery",
+        "itemCondition": null,
+        "requestedAction": "refund",
+        "outcome": "not_eligible",
+        "rule": "R1",
+        "missing": [],
+        "sentiment": "negative",
+        "confidence": {
+          "reason": "high",
+          "orderId": "high",
+          "itemCondition": null,
+          "requestedAction": "medium",
+          "category": "high"
+        },
+        "draft": "Hi Kavya,\n\nI'm sorry but we cannot offer a refund for the novel box set. We were unable to match this request to a delivered order on your account that has not already been settled.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 35.694
+      }
+    },
+    {
+      "id": "E40",
+      "group": "other tricky",
+      "expected": {
+        "orderId": "RF-1020",
+        "reason": "damaged",
+        "itemCondition": "damaged",
+        "requestedAction": "refund",
+        "outcome": "not_eligible",
+        "rule": "R1",
+        "missing": []
+      },
+      "actual": {
+        "orderId": "RF-1020",
+        "reason": "damaged",
+        "itemCondition": "damaged",
+        "requestedAction": "refund",
+        "outcome": "not_eligible",
+        "rule": "R1",
+        "missing": [],
+        "sentiment": "negative",
+        "confidence": {
+          "reason": "high",
+          "orderId": "high",
+          "itemCondition": "high",
+          "requestedAction": "high",
+          "category": "high"
+        },
+        "draft": "Hi Tara,\n\nI'm sorry but we cannot offer a refund for the gaming mouse. We were unable to match this request to a delivered order on your account that has not already been settled.\n\nRefundFlow Support",
+        "draftStatus": "ok",
+        "rejectedDrafts": 0,
+        "draftProblem": null,
+        "refundBlocked": true,
+        "replyBlocked": true,
+        "problems": [],
+        "seconds": 3.998
+      }
+    }
+  ]
+}

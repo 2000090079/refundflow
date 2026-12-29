@@ -13,6 +13,7 @@
     "seed": "node scripts/seed.js",
     "ai:check": "node scripts/ai-check.js",
     "eval": "node evaluation/run.js",
+    "timing": "node evaluation/timed-run.js",
     "test": "node --experimental-vm-modules --disable-warning=ExperimentalWarning node_modules/jest/bin/jest.js --runInBand"
   },
   "jest": {

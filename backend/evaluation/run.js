@@ -1,5 +1,5 @@
 // Sends every request through the real app and model, one at a time, and
-// writes what happened to evaluation/results. Uses about 100,000 tokens.
+// writes what happened to evaluation/results. Uses about 36,000 tokens.
 const { randomUUID } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -13,7 +13,7 @@ const only = process.argv.slice(2);
   const calls = [];
   const passwords = { agent: randomUUID(), manager: randomUUID() };
   const app = await startLocalApp({
-    passwords,
+    database: 'refundflow_eval', passwords,
     wrapModel: (model) => ({ ...model, chat: async (request) => { calls.push(request.name); return model.chat(request); } }),
   });
   const login = await app.call('POST', '/auth/login', { username: 'agent', password: passwords.agent });

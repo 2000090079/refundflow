@@ -1,5 +1,6 @@
 const requests = require('../evaluation/requests.json');
 const { draftProblem, summarise } = require('../evaluation/score');
+const { HAND_ORDER, DASHBOARD_ORDER, compare, find } = require('../evaluation/timed-cases');
 const orders = require('../db/seed-orders.json');
 const rules = require('../src/policy/rules.json');
 const { evaluatePolicy } = require('../src/policy/engine');
@@ -51,5 +52,25 @@ describe('scoring', () => {
     expect(s.policyResultByGroup).toMatchObject({ a: { correct: 1, total: 2 }, b: { correct: 0, total: 1 } });
     expect(s.drafts.refundOfferedAgainstExpected).toBe(1);
     expect(s.refundsWithoutDecision).toBe(1);
+  });
+});
+
+describe('timed comparison', () => {
+  test('uses the same ten cases in a different order, none with missing details', () => {
+    expect(HAND_ORDER).toHaveLength(10);
+    expect([...HAND_ORDER].sort()).toEqual([...DASHBOARD_ORDER].sort());
+    HAND_ORDER.forEach((id, i) => expect(DASHBOARD_ORDER[i]).not.toBe(id));
+    expect(HAND_ORDER.map((id) => find(id).expected.outcome)).not.toContain('needs_information');
+  });
+
+  test('compares only cases done both ways', () => {
+    const hand = [{ id: 'E01', action: 'approve', seconds: 100 }, { id: 'E03', action: 'approve', seconds: 200 }, { id: 'E05', action: 'reject', seconds: 999 }];
+    const dashboard = [{ id: 'E03', action: 'reject', seconds: 20 }, { id: 'E01', action: 'approve', seconds: 10 }];
+    expect(compare(hand, dashboard)).toEqual({
+      cases: 2,
+      hand: { averageSeconds: 150, medianSeconds: 150, rightDecisions: 1 },
+      dashboard: { averageSeconds: 15, medianSeconds: 15, rightDecisions: 2 },
+    });
+    expect(compare([], [])).toMatchObject({ cases: 0, hand: { averageSeconds: null } });
   });
 });

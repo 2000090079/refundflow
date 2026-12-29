@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Refunds by hand</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main id="start">
+    <h1>Refunds by hand</h1>
+    <p>You will handle <b id="left"></b> refund requests the old way: read the message, find the order, check the policy, decide, and type a reply.</p>
+    <p>Work at your normal speed. The clock starts when you press the button and stops when you save. You can take a break between cases.</p>
+    <button id="begin">Start the first case</button>
+  </main>
+
+  <main id="work" hidden>
+    <h1 id="title"></h1>
+    <div class="columns">
+      <section>
+        <h2>Customer's message</h2>
+        <p id="message"></p>
+        <p id="email" class="muted"></p>
+      </section>
+      <section>
+        <h2>Find the order</h2>
+        <input id="search" placeholder="Type the order ID, like RF-1001" aria-label="Order ID" autocomplete="off">
+        <dl id="order"></dl>
+        <p class="muted">Today is <b id="today"></b></p>
+      </section>
+      <section>
+        <h2>Refund policy</h2>
+        <p class="muted">The first rule that applies decides. You are the manager, so you can approve any amount.</p>
+        <ol id="policy"></ol>
+      </section>
+      <section>
+        <h2>Your decision</h2>
+        <form id="form">
+          <label><input type="radio" name="action" value="approve" required> Approve the refund</label>
+          <label><input type="radio" name="action" value="reject"> Reject the request</label>
+          <textarea id="reply" rows="7" required minlength="20" placeholder="Type the full reply to the customer" aria-label="Reply to the customer"></textarea>
+          <button>Save this case</button>
+          <p id="problem" role="alert"></p>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <main id="finished" hidden>
+    <h1>All done, thank you</h1>
+    <p>Your times are saved. You can close this page.</p>
+  </main>
+</body>
+</html>

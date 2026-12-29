@@ -4,13 +4,13 @@ const { loadConfig } = require('../src/config');
 const { createGranite } = require('../src/ai/granite');
 const { createFreshDatabase } = require('../scripts/fresh-db');
 
-const DATABASE = process.env.EVAL_DATABASE_URL ?? 'postgresql://refundflow:refundflow@localhost:5433/refundflow_eval';
+const DATABASE = 'postgresql://refundflow:refundflow@localhost:5433/';
 const LIMITS = { api: 10_000, login: 100, submit: 1000, lookup: 1000, daily: 1000 };
 
-async function startLocalApp({ passwords, port = 0, wrapModel = (m) => m, mount = () => {} }) {
+async function startLocalApp({ database, passwords, port = 0, wrapModel = (m) => m, mount = () => {} }) {
   const config = { ...loadConfig(), CUSTOMER_CHAT_MODE: 'local', PUBLIC_BASE_URL: 'http://localhost', TRUST_PROXY: 0 };
   if (!config.WATSONX_API_KEY) throw new Error('Set the WATSONX values in .env first');
-  const pool = await createFreshDatabase(DATABASE, passwords);
+  const pool = await createFreshDatabase(DATABASE + database, passwords);
   const app = createApp({
     pool, config, limits: LIMITS, model: wrapModel(createGranite(config)),
     log: (entry) => { if (entry.level === 'error') console.error(JSON.stringify(entry)); },
