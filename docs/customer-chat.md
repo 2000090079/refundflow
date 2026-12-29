@@ -7,6 +7,8 @@ The customer page is served by the backend at `/`. It has two modes, set by `CUS
 | `local` (default) | A plain request form. Granite still reads the request after it is sent |
 | `orchestrate_chat` | A watsonx Orchestrate agent embedded in the page |
 
+If the chat has not appeared after 25 seconds, the page shows the plain form instead. If it appears with an error, which happens when Orchestrate refuses the connection, a button under the chat opens the form.
+
 Checking a request, adding photos and reading the policy work the same way in both.
 
 **State on 29 December 2026:** the Orchestrate agent is deployed (version 1.0.0, 30-day trial) and embedded in the public page. A policy question and a request that opened a case after confirmation were tested with the page running locally. A status check and an attempt to force an approval were tested on the public page at phone size.

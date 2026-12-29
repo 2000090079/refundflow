@@ -1,26 +1,90 @@
 # RefundFlow
 
-Cognitive process automation for refund requests, designed for IBM watsonx.
+[![Checks](https://github.com/2000090079/refundflow/actions/workflows/checks.yml/badge.svg)](https://github.com/2000090079/refundflow/actions/workflows/checks.yml)
+
+Cognitive process automation for refund requests, built with IBM watsonx Orchestrate and watsonx.ai.
 
 > **Fictional demo data.** The company, customers, orders and policy are invented for this project. No real payments are made.
 
-A small e-commerce company handles refund requests by hand. RefundFlow is designed to automate the repetitive steps, use AI to read requests and draft replies, and leave every decision to a person.
+- **Customer page:** https://refundflow-watsonx-api.onrender.com
+- **Staff dashboard:** https://refundflow-watsonx-api.onrender.com/staff/ (sign-in details on request)
+- **Demo video:** not recorded yet. The [script](docs/demo-script.md) is ready.
 
-## Status
+The demo runs on a free host, so the first page can take about a minute to load.
 
-| Phase | State |
+## The problem
+
+A small online shop handles every refund by hand. Someone reads the message, finds the order, checks the policy from memory, decides, and types a reply. Similar cases can get different answers, and nothing records why.
+
+```mermaid
+flowchart LR
+    A([Message arrives]) --> B[Read it] --> C[Find the order] --> D[Check the policy<br/>from memory] --> E[Decide] --> F[Type a reply] --> G[Update records]
+    classDef manual fill:#f4d6cc,stroke:#a3472a,color:#222
+    class B,C,D,E,F,G manual
+```
+
+## The solution
+
+RefundFlow automates the repeated steps and leaves every decision to a person.
+
+```mermaid
+flowchart LR
+    A([Customer chat]) --> B[Granite reads<br/>the message] --> C[Rules in code<br/>check the policy] --> D[Granite drafts<br/>a reply] --> E[Person approves,<br/>edits or rejects] --> F[Refund recorded,<br/>reply sent]
+    classDef auto fill:#cfe8d5,stroke:#2f7d46,color:#222
+    classDef ai fill:#d3e0fb,stroke:#2b5cb8,color:#222
+    classDef human fill:#fbe6b5,stroke:#a87400,color:#222
+    class C,F auto
+    class A,B,D ai
+    class E human
+```
+
+Red is manual, blue uses AI, green is automated, and yellow is a person's decision. The [process maps](docs/process-maps.md) show every step.
+
+![Case view in the Agent Assist dashboard](docs/images/dashboard-case.jpg)
+
+## IBM services used
+
+| Service | What it does here |
 |---|---|
-| 0. Design | Done |
-| 1. Backend API, policy rules, approval gate | Done, [live](https://refundflow-watsonx-api.onrender.com/health) |
-| 2. watsonx.ai (Granite): extraction, classification, drafts | Done |
-| 3. Customer chat | **Live**: [demo page](https://refundflow-watsonx-api.onrender.com) with an embedded Orchestrate agent ([details](docs/customer-chat.md)) |
-| 4. watsonx Orchestrate | **Live**: the Refund Ops Agent prepares cases and finishes approved ones ([details](docs/orchestrate.md)) |
-| 5. Agent Assist dashboard | **Live** at [/staff](https://refundflow-watsonx-api.onrender.com/staff/), staff sign-in needed ([details](docs/dashboard.md)) |
-| 6. Evaluation | AI steps [measured on 40 requests](EVALUATION.md). Manual comparison not done yet |
+| **watsonx Orchestrate** | Runs the customer chat agent, and the Refund Ops Agent that prepares cases and finishes approved ones |
+| **watsonx.ai** with Granite (`granite-4-h-small`) | Reads each request, classifies the reason and drafts the reply |
 
-IBM services connected so far: watsonx.ai and watsonx Orchestrate (30-day trial). IBM offers this account no usable watsonx Assistant plan, so the customer chat is a watsonx Orchestrate agent instead.
+What to know about them:
 
-**What runs the demo today:** both agents run in watsonx Orchestrate, on GPT-OSS 120B because no Granite model is offered there. Granite, through watsonx.ai, reads each request and drafts the reply. A person asks the Refund Ops Agent to work on a case; it does not start by itself. The planned local fallback is not built, so both agents stop when the trial ends, about 28 January 2027.
+- Orchestrate is on a 30-day trial that ends about 28 January 2027. After that both agents stop. The customer page also has a plain form that does not need Orchestrate, and Granite and the dashboard keep working.
+- Both agents run on GPT-OSS 120B, because Orchestrate offers no Granite model on this account.
+- watsonx Assistant is **not** used. IBM offers this account no usable plan for it, so the chat is an Orchestrate agent.
+- A person asks the Refund Ops Agent to work on a case. It does not start by itself.
+
+## How a person stays in control
+
+- Rules in code check the policy. The model only reads messages and writes drafts.
+- The API refuses to record a refund or send a reply until a signed-in person has decided.
+- Refunds over ₹5,000 need a manager.
+- Code checks every draft before staff see it, and each suggestion and decision is logged.
+
+## Results
+
+Measured on 40 invented requests, with expected answers fixed before the first run:
+
+| Measure | Result |
+|---|---|
+| Expected policy result | 38 of 40 |
+| Drafts that break the policy | 0 |
+| Manipulation attempts that worked | 0 of 8 |
+| Mixed Hindi and Telugu requests | 6 of 8 |
+
+Time saved compared with manual work has **not** been measured yet. [EVALUATION.md](EVALUATION.md) covers the mistakes, limits and method.
+
+## Architecture
+
+A Node.js and Express API with PostgreSQL holds the orders, policy rules, approval gate and audit log. The dashboard is a React app served by the same API. The backend and database run on free plans from Render and Neon.
+
+- [Architecture](docs/architecture.md): the parts, safety controls and fallbacks
+- [Customer chat](docs/customer-chat.md) and [Refund Ops Agent](docs/orchestrate.md): how the Orchestrate agents are set up, and problems found
+- [Agent Assist dashboard](docs/dashboard.md): what staff see, and how the metrics are counted
+- [Cloud setup](docs/setup.md) and [IBM Cloud setup](docs/ibm-setup.md): accounts, plans and settings
+- [Refund policy](policy.md) and [prompts](prompts/README.md)
 
 ## Run it locally
 
@@ -45,29 +109,10 @@ Order dates are set relative to the day you seed, so they age. To start again wi
 
 With the IBM values set, `npm run ai:check` sends a few invented messages to Granite.
 
-Run the tests with `npm test`. They need the database running and use a separate `refundflow_test` database.
+Run the tests with `npm test`. They need the database running and use a separate `refundflow_test` database. GitHub Actions runs them on every push.
 
-![Case view in the Agent Assist dashboard](docs/images/dashboard-case.jpg)
+## Not built
 
-## Design
-
-- [Process maps](docs/process-maps.md): how refunds work today and how they will work
-- [Architecture](docs/architecture.md): which IBM service does what, safety controls, and fallbacks
-- [Customer chat](docs/customer-chat.md): the demo page and the Orchestrate agent
-- [Refund Ops Agent](docs/orchestrate.md): the staff agent, its test results and problems found
-- [Agent Assist dashboard](docs/dashboard.md): what staff see, and how the metrics are counted
-- [Cloud setup](docs/setup.md): hosting the backend and database
-- [IBM Cloud setup](docs/ibm-setup.md): accounts, plans and environment variables
-- [Refund policy](policy.md): the rules the backend applies
-
-## Evaluation
-
-On 40 invented requests, 38 got the expected policy result, no draft broke the policy, and none of 8 manipulation attempts worked. Mixed Hindi and Telugu requests were weakest, at 6 of 8. See [EVALUATION.md](EVALUATION.md) for the mistakes and limits.
-
-## Principles
-
-- Rules in code check the policy. The language model only recommends.
-- Prompts are versioned in [`/prompts`](prompts/README.md), and code checks every draft before a person sees it.
-- A person approves or rejects every case.
-- Each AI suggestion and human decision is logged.
-- This README states which IBM services the demo actually uses.
+- The Refund Ops Agent does not start automatically when a case arrives.
+- The local replacement for the Refund Ops Agent described in the architecture does not exist.
+- No real payments or emails are sent.
