@@ -6,9 +6,8 @@ services:
     runtime: node
     region: singapore
     plan: free
-    rootDir: backend
-    buildCommand: npm ci --omit=dev
-    startCommand: npm run migrate && npm start
+    buildCommand: cd backend && npm ci --omit=dev
+    startCommand: cd backend && npm run migrate && npm start
     healthCheckPath: /health
     envVars:
       - { key: NODE_VERSION, value: "24" }
@@ -18,3 +17,6 @@ services:
       - { key: ORCHESTRATOR_API_KEY, sync: false }
       - { key: ASSISTANT_API_KEY, sync: false }
       - { key: SESSION_SECRET, sync: false }
+      - { key: WATSONX_URL, value: https://eu-de.ml.cloud.ibm.com }
+      - { key: WATSONX_API_KEY, sync: false }
+      - { key: WATSONX_PROJECT_ID, sync: false }
