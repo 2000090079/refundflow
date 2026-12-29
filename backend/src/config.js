@@ -8,7 +8,7 @@ const secret = z.string().min(32, 'must be at least 32 characters (openssl rand 
 const schema = z
   .object({
     PORT: z.coerce.number().int().default(3000),
-    DATABASE_URL: z.string().min(1),
+    DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/, error: 'must start with postgresql://' }),
     PUBLIC_BASE_URL: z.url().default('http://localhost:3000'),
     ORCHESTRATOR_API_KEY: secret,
     ASSISTANT_API_KEY: secret,
