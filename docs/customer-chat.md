@@ -9,7 +9,13 @@ The customer page is served by the backend at `/`. It has two modes, set by `CUS
 
 Checking a request, adding photos and reading the policy work the same way in both.
 
-**State on 29 December 2026:** the page runs in `local` mode. The Orchestrate steps below come from IBM's documentation and have not been tried yet.
+**State on 29 December 2026:** the Orchestrate agent is deployed (version 1.0.0, 30-day trial) and was tested through this page running locally: a policy question, a status check, and a request that opened a case after the customer confirmed it.
+
+![The customer page with the embedded chat](images/customer-chat.jpg)
+
+![The agent confirming that a case was opened](images/customer-chat-case.jpg)
+
+The chat agent runs on GPT-OSS 120B, because Orchestrate offers no Granite model on this account. Granite reads, classifies and drafts replies for each case in the backend.
 
 ## How it is protected
 
@@ -20,12 +26,13 @@ Checking a request, adding photos and reading the policy work the same way in bo
 
 ## Set up the Orchestrate agent
 
-Start the 30-day trial only when ready to do this and Phase 4 together.
+The trial started on 29 December 2026 and lasts 30 days. Phase 4 has to fit in the same window.
 
 1. **Create the agent.** Copy the name, description, instructions, welcome message and starter prompts from [`refund-chat-agent.yaml`](../watsonx-orchestrate/refund-chat-agent.yaml).
-2. **Add the tools.** Under **Tools > Add tool > OpenAPI**, upload the file from `/openapi/assistant.json` on the live service. Select `createCase`, `getCaseStatus` and `getRefundPolicy`.
-3. **Add the connection.** Choose **Add new connection**, with an API key sent in the `X-API-Key` header. The value is `ASSISTANT_API_KEY`.
-4. **Test in draft**, then deploy the agent.
+   The form saves a field only when the cursor leaves it, so reload and check each change.
+2. **Add the tools.** Under **Tools > Add tool > OpenAPI**, upload the file from `/openapi/assistant.json` on the live service. Select `createCase`, `getCaseStatus` and `getRefundPolicy`, then check that all three are listed on the agent.
+3. **Add the connection.** Choose **Add new connection**, with an API key sent in the `X-API-Key` header. The value is `ASSISTANT_API_KEY`. Set it for both draft and live, with **Team credentials**, because customers have no Orchestrate account.
+4. **Test in draft.** Turn **Chat with documents** off under **Advanced settings**. Then create a version and deploy it.
 5. **Create the signing key** on your own computer. This adds it to `.env` without showing it:
 
    ```bash
@@ -48,7 +55,17 @@ Start the 30-day trial only when ready to do this and Phase 4 together.
 
 8. Set `CUSTOMER_CHAT_MODE=orchestrate_chat` and restart. The app refuses to start if a value is missing.
 
-If the chat stays blank, look in the browser console for an address blocked by the content policy. IBM does not document which addresses the chat uses, so the list in `backend/src/public.js` may need one more.
+## Problems found
+
+| Problem | Cause and fix |
+|---|---|
+| The agent invented a refund policy | Its tools were not attached. They are now, and the instructions forbid answering from general knowledge |
+| Changes to the agent were rejected | The welcome message was over 100 characters. The form allows 1,000, but the server does not |
+| "Not found" was reported as a fault | Orchestrate wraps the API's 404 in its own error. The instructions explain how to read it |
+| "3 tools have errors" when creating a version | An old check, made before the live key was saved. Reloading the page cleared it |
+| The chat covered the page | It floats by default. The page now uses the `custom` layout |
+
+Known limits: the agent sometimes asks a question the customer has already answered, and customers can open **Show Reasoning** to see which tool was called.
 
 ## Sources
 

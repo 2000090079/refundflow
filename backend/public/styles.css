@@ -69,7 +69,7 @@ button:disabled { opacity: .55; cursor: progress; }
 .reply { white-space: pre-line; overflow-wrap: anywhere; }
 #policy { margin: 0; padding-left: 1.2rem; }
 #policy li { margin-bottom: .35rem; }
-#root { min-height: 32rem; }
+#root { height: min(38rem, 80vh); }
 @media (max-width: 48rem) {
   main { grid-template-columns: minmax(0, 1fr); }
   header { padding-top: 1.75rem; }

@@ -105,17 +105,31 @@ function setUpRequestForm() {
   });
 }
 
+// The chat focuses its text box while loading, which scrolls past the notice at
+// the top. Undo that until the visitor does something or 15 seconds pass.
+function stayAtTop() {
+  const controller = new AbortController();
+  const { signal } = controller;
+  for (const type of ['pointerdown', 'touchstart', 'wheel', 'keydown']) {
+    window.addEventListener(type, () => controller.abort(), { signal, passive: true });
+  }
+  window.addEventListener('scroll', () => window.scrollTo(0, 0), { signal });
+  setTimeout(() => controller.abort(), 15000);
+}
+
 // The embedded watsonx Orchestrate agent. Its token comes from our backend.
 async function setUpChat(chat) {
   $('chat').hidden = false;
+  stayAtTop();
   const failed = () => say($('chat-message'), 'The chat could not load. Please try again in a minute.');
   const getToken = async () => (await postJson('/public/chat-token', {})).token;
   try {
     window.wxOConfiguration = {
       orchestrationID: chat.orchestrationID,
       hostURL: chat.hostURL,
-      rootElementID: 'root',
-      showLauncher: false,
+      layout: { form: 'custom', customElement: $('root'), showMaxWidth: true },
+      header: { showAgentName: false, showAgentAvatar: false },
+      style: { theme: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light' },
       deploymentPlatform: 'ibmcloud',
       crn: chat.crn,
       token: await getToken(),

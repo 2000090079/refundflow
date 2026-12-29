@@ -13,12 +13,12 @@ A small e-commerce company handles refund requests by hand. RefundFlow is design
 | 0. Design | Done |
 | 1. Backend API, policy rules, approval gate | Done, [live](https://refundflow-watsonx-api.onrender.com/health) |
 | 2. watsonx.ai (Granite): extraction, classification, drafts | Done |
-| 3. Customer chat | [Demo page](https://refundflow-watsonx-api.onrender.com) built; Orchestrate agent written but not yet connected |
+| 3. Customer chat | [Demo page](https://refundflow-watsonx-api.onrender.com) built; Orchestrate agent deployed and tested, [public page being switched over](docs/customer-chat.md) |
 | 4. watsonx Orchestrate | Not started |
 | 5. Agent Assist dashboard | Not started |
 | 6. Evaluation | Not started |
 
-IBM services connected so far: watsonx.ai. IBM offers this account no usable watsonx Assistant plan, so the customer chat is designed as a watsonx Orchestrate agent. Until it is connected, the demo page uses a plain form.
+IBM services connected so far: watsonx.ai and watsonx Orchestrate (30-day trial). IBM offers this account no usable watsonx Assistant plan, so the customer chat is a watsonx Orchestrate agent instead.
 
 ## Run it locally
 

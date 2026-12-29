@@ -9,7 +9,7 @@ You create every account and key yourself. Put values in `.env` only. Checked 29
 | 1 | IBM Cloud account | Free to create | Now | [Register](https://cloud.ibm.com/registration) |
 | 2 | watsonx Assistant | Lite, if offered | Now: only check whether it can be created | [Catalogue](https://cloud.ibm.com/catalog/services/watsonx-assistant) |
 | 3 | watsonx.ai Studio and Runtime | Lite: 300,000 tokens a month, 2 requests a second | Before Phase 2 | [watsonx](https://dataplatform.cloud.ibm.com/registration/stepone?context=wx) |
-| 4 | watsonx Orchestrate | 30-day trial | **Not yet.** After Phase 2, just before Phase 3 | [Trial](https://www.ibm.com/account/reg/signup?formid=urx-54418), from the [pricing page](https://www.ibm.com/products/watsonx-orchestrate/pricing) |
+| 4 | watsonx Orchestrate | 30-day trial | **Started** 29 December 2026 | [Trial](https://www.ibm.com/account/reg/signup?formid=urx-54418), from the [pricing page](https://www.ibm.com/products/watsonx-orchestrate/pricing) |
 
 Avoid the paid Orchestrate plans: the cheapest, Essentials, is listed from US$578 a month.
 
