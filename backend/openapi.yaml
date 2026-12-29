@@ -1,0 +1,465 @@
+openapi: 3.0.3
+info:
+  title: RefundFlow API
+  version: 0.1.0
+  description: Refund case handling for a fictional shop. All data is invented and no real money moves.
+# Replaced with PUBLIC_BASE_URL when served.
+servers:
+  - url: http://localhost:3000
+tags:
+  - name: orchestrate
+    description: Skills for the Refund Ops Agent
+  - name: assistant
+    description: Actions for the customer chat
+  - name: staff
+    description: Endpoints for the Agent Assist dashboard
+paths:
+  /orders/{id}:
+    get:
+      operationId: lookupOrder
+      summary: Look up an order
+      description: Returns the item, amount, status and delivery date of one order. Use it when you know the order ID.
+      tags: [orchestrate, staff]
+      security: [{ apiKey: [] }, { staffSession: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/OrderId' }
+      responses:
+        '200':
+          description: The order
+          content: { application/json: { schema: { $ref: '#/components/schemas/Order' } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /policy/check:
+    post:
+      operationId: checkRefundPolicy
+      summary: Check the refund policy
+      description: >-
+        Checks a request against the refund policy and returns the result with the rule that decided it.
+        For an existing case send only caseId. Without a case send orderId, reason and itemCondition.
+        The result is final; do not reinterpret it.
+      tags: [orchestrate, staff]
+      security: [{ apiKey: [] }, { staffSession: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PolicyCheckRequest' }
+      responses:
+        '200':
+          description: The policy result
+          content: { application/json: { schema: { $ref: '#/components/schemas/PolicyResult' } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /refunds:
+    post:
+      operationId: createRefund
+      summary: Record an approved refund
+      description: >-
+        Records the refund for a case that a person has approved. Fails with 409 if nobody has approved it.
+        The amount always comes from the order. Repeating the call returns the same refund.
+      tags: [orchestrate, staff]
+      security: [{ apiKey: [] }, { staffSession: [] }]
+      requestBody: { $ref: '#/components/requestBodies/CaseReference' }
+      responses:
+        '200':
+          description: The refund already existed
+          content: { application/json: { schema: { $ref: '#/components/schemas/Refund' } } }
+        '201':
+          description: The refund was recorded
+          content: { application/json: { schema: { $ref: '#/components/schemas/Refund' } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /escalations:
+    post:
+      operationId: escalateToManager
+      summary: Escalate a case to a manager
+      description: Sends an undecided case to a manager. Use it when the policy result says requiredApprover is manager.
+      tags: [orchestrate, staff]
+      security: [{ apiKey: [] }, { staffSession: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [caseId, reason]
+              properties:
+                caseId: { $ref: '#/components/schemas/CaseId' }
+                reason: { type: string, maxLength: 500, description: Why a manager is needed }
+      responses:
+        '200':
+          description: The case was already escalated
+          content: { application/json: { schema: { $ref: '#/components/schemas/Escalation' } } }
+        '201':
+          description: The case was escalated
+          content: { application/json: { schema: { $ref: '#/components/schemas/Escalation' } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /notifications:
+    post:
+      operationId: notifyCustomer
+      summary: Send the approved reply
+      description: >-
+        Shows the customer the reply a person approved, then closes the case. The text cannot be changed here.
+        Fails with 409 before a decision, or if an approved refund has not been recorded yet.
+      tags: [orchestrate, staff]
+      security: [{ apiKey: [] }, { staffSession: [] }]
+      requestBody: { $ref: '#/components/requestBodies/CaseReference' }
+      responses:
+        '200':
+          description: The customer had already been notified
+          content: { application/json: { schema: { $ref: '#/components/schemas/Notification' } } }
+        '201':
+          description: The customer was notified
+          content: { application/json: { schema: { $ref: '#/components/schemas/Notification' } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /cases:
+    post:
+      operationId: createCase
+      summary: Create a refund case
+      description: Opens a case from a customer's message. It does not approve anything.
+      tags: [assistant, staff]
+      security: [{ apiKey: [] }, { staffSession: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewCase' }
+      responses:
+        '201':
+          description: The case was created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, status, createdAt]
+                properties:
+                  id: { $ref: '#/components/schemas/CaseId' }
+                  status: { $ref: '#/components/schemas/CaseStatus' }
+                  createdAt: { type: string, format: date-time }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+    get:
+      operationId: listCases
+      summary: List cases
+      description: Lists cases, oldest first, without the customer's message.
+      tags: [staff]
+      security: [{ staffSession: [] }]
+      parameters:
+        - { name: status, in: query, description: Only cases with this status, schema: { $ref: '#/components/schemas/CaseStatus' } }
+        - { name: limit, in: query, description: Page size, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+        - { name: offset, in: query, description: Cases to skip, schema: { type: integer, minimum: 0, default: 0 } }
+      responses:
+        '200':
+          description: A page of cases
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [total, cases]
+                properties:
+                  total: { type: integer }
+                  cases: { type: array, items: { $ref: '#/components/schemas/CaseSummary' } }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+  /cases/{id}:
+    get:
+      operationId: getCase
+      summary: Get a full case
+      description: Returns everything about a case, including its order, decision and audit trail.
+      tags: [staff]
+      security: [{ staffSession: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/CaseIdInPath' }
+      responses:
+        '200':
+          description: The case
+          content: { application/json: { schema: { $ref: '#/components/schemas/Case' } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+    patch:
+      operationId: updateCase
+      summary: Correct a case or record the decision
+      description: >-
+        Corrects case fields, records the final decision, or both. The policy is checked again each time.
+        An approval is refused if the policy does not allow it. Orders over 5,000 rupees and escalated cases need a manager.
+      tags: [staff]
+      security: [{ staffSession: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/CaseIdInPath' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CaseUpdate' }
+      responses:
+        '200':
+          description: The updated case
+          content: { application/json: { schema: { $ref: '#/components/schemas/Case' } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /cases/{id}/status:
+    get:
+      operationId: getCaseStatus
+      summary: Check a case's progress
+      description: Returns the progress of a case and the reply once there is one. The email must match the case.
+      tags: [assistant]
+      security: [{ apiKey: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/CaseIdInPath' }
+        - { name: email, in: query, required: true, description: The email address used for the request, schema: { type: string, format: email } }
+      responses:
+        '200':
+          description: The case's progress
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, status, reply, createdAt]
+                properties:
+                  id: { $ref: '#/components/schemas/CaseId' }
+                  status: { type: string, enum: [received, under_review, closed] }
+                  reply: { type: string, nullable: true }
+                  createdAt: { type: string, format: date-time }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /auth/login:
+    post:
+      operationId: login
+      summary: Sign in a staff member
+      description: Returns a session token for the dashboard, valid for 8 hours.
+      tags: [staff]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string }
+                password: { type: string, format: password }
+      responses:
+        '200':
+          description: Signed in
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [token, expiresInSeconds, user]
+                properties:
+                  token: { type: string }
+                  expiresInSeconds: { type: integer }
+                  user:
+                    type: object
+                    properties:
+                      username: { type: string }
+                      displayName: { type: string }
+                      role: { type: string, enum: [agent, manager] }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    apiKey: { type: apiKey, in: header, name: X-API-Key }
+    staffSession: { type: http, scheme: bearer }
+  parameters:
+    OrderId:
+      name: id
+      in: path
+      required: true
+      description: Order ID, for example RF-1001
+      schema: { type: string, pattern: '^RF-\d{4}$' }
+    CaseIdInPath:
+      name: id
+      in: path
+      required: true
+      description: Case ID, for example CASE-1001
+      schema: { type: string, pattern: '^CASE-\d{1,9}$' }
+  requestBodies:
+    CaseReference:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [caseId]
+            properties:
+              caseId: { $ref: '#/components/schemas/CaseId' }
+  responses:
+    Error:
+      description: The request failed
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+  schemas:
+    CaseId: { type: string, description: 'Case ID, for example CASE-1001', example: CASE-1001 }
+    CaseStatus: { type: string, enum: [new, awaiting_approval, escalated, decided, closed] }
+    Reason:
+      type: string
+      nullable: true
+      description: Why the customer wants a refund
+      enum: [damaged, wrong_item, late_delivery, changed_mind, other, null]
+    ItemCondition:
+      type: string
+      nullable: true
+      description: Condition of the item now
+      enum: [unopened, opened, used, damaged, null]
+    RequestedAction:
+      type: string
+      nullable: true
+      description: What the customer asked for
+      enum: [refund, replacement, return, other, null]
+    Order:
+      type: object
+      required: [id, customerName, itemName, category, amountInr, status, finalSale, orderedAt, deliveredAt]
+      properties:
+        id: { type: string }
+        customerName: { type: string }
+        itemName: { type: string }
+        category: { type: string }
+        amountInr: { type: integer, description: Order amount in Indian rupees }
+        status: { type: string, enum: [placed, shipped, delivered, refunded] }
+        finalSale: { type: boolean }
+        orderedAt: { type: string, format: date }
+        deliveredAt: { type: string, format: date, nullable: true }
+    PolicyCheckRequest:
+      type: object
+      properties:
+        caseId: { $ref: '#/components/schemas/CaseId' }
+        orderId: { type: string, description: 'Order ID, only when there is no case' }
+        reason: { $ref: '#/components/schemas/Reason' }
+        itemCondition: { $ref: '#/components/schemas/ItemCondition' }
+    PolicyResult:
+      type: object
+      required: [outcome, decidingRule, requiredApprover, missingFields, facts]
+      properties:
+        outcome: { type: string, enum: [eligible, not_eligible, needs_information] }
+        decidingRule:
+          type: object
+          nullable: true
+          required: [id, text]
+          properties:
+            id: { type: string, example: R7 }
+            text: { type: string }
+        requiredApprover: { type: string, enum: [agent, manager] }
+        missingFields: { type: array, items: { type: string } }
+        facts: { type: object, description: The facts the rules were applied to }
+    Refund:
+      type: object
+      required: [caseId, orderId, amountInr, createdAt]
+      properties:
+        caseId: { $ref: '#/components/schemas/CaseId' }
+        orderId: { type: string }
+        amountInr: { type: integer }
+        createdAt: { type: string, format: date-time }
+    Escalation:
+      type: object
+      required: [caseId, reason, createdAt]
+      properties:
+        caseId: { $ref: '#/components/schemas/CaseId' }
+        reason: { type: string }
+        createdAt: { type: string, format: date-time }
+    Notification:
+      type: object
+      required: [caseId, message, createdAt]
+      properties:
+        caseId: { $ref: '#/components/schemas/CaseId' }
+        message: { type: string }
+        createdAt: { type: string, format: date-time }
+    NewCase:
+      type: object
+      required: [customerEmail, message]
+      properties:
+        customerEmail: { type: string, format: email, description: The email address on the order }
+        message: { type: string, maxLength: 5000, description: The customer's request in their own words }
+        orderId: { type: string, nullable: true, description: 'Order ID, for example RF-1001' }
+        reason: { $ref: '#/components/schemas/Reason' }
+        itemCondition: { $ref: '#/components/schemas/ItemCondition' }
+        requestedAction: { $ref: '#/components/schemas/RequestedAction' }
+        photoUrls: { type: array, maxItems: 5, items: { type: string, format: uri }, description: HTTPS links to photos }
+    CaseUpdate:
+      type: object
+      properties:
+        orderId: { type: string, nullable: true }
+        reason: { $ref: '#/components/schemas/Reason' }
+        itemCondition: { $ref: '#/components/schemas/ItemCondition' }
+        requestedAction: { $ref: '#/components/schemas/RequestedAction' }
+        decision:
+          type: object
+          required: [action, reply]
+          properties:
+            action: { type: string, enum: [approve, reject] }
+            reply: { type: string, maxLength: 5000, description: The exact text the customer will see }
+            note: { type: string, maxLength: 1000, description: Internal note }
+    CaseSummary:
+      type: object
+      required: [id, orderId, reason, status, policyOutcome, requiredApprover, recommendation, createdAt]
+      properties:
+        id: { $ref: '#/components/schemas/CaseId' }
+        orderId: { type: string, nullable: true }
+        reason: { $ref: '#/components/schemas/Reason' }
+        status: { $ref: '#/components/schemas/CaseStatus' }
+        policyOutcome: { type: string, nullable: true }
+        requiredApprover: { type: string, nullable: true }
+        recommendation: { $ref: '#/components/schemas/Recommendation' }
+        createdAt: { type: string, format: date-time }
+    Recommendation:
+      type: string
+      nullable: true
+      description: Suggested action, taken directly from the policy result
+      enum: [approve, reject, escalate, ask_customer, null]
+    Case:
+      type: object
+      required: [id, customerEmail, message, status, order, policyResult, recommendation, decision, refund, notification, escalation, auditTrail]
+      properties:
+        id: { $ref: '#/components/schemas/CaseId' }
+        customerEmail: { type: string }
+        message: { type: string }
+        orderId: { type: string, nullable: true }
+        reason: { $ref: '#/components/schemas/Reason' }
+        itemCondition: { $ref: '#/components/schemas/ItemCondition' }
+        requestedAction: { $ref: '#/components/schemas/RequestedAction' }
+        photoUrls: { type: array, items: { type: string } }
+        status: { $ref: '#/components/schemas/CaseStatus' }
+        policyResult: { nullable: true, allOf: [{ $ref: '#/components/schemas/PolicyResult' }] }
+        recommendation: { $ref: '#/components/schemas/Recommendation' }
+        draftReply: { type: string, nullable: true }
+        order: { nullable: true, allOf: [{ $ref: '#/components/schemas/Order' }] }
+        escalation: { nullable: true, allOf: [{ $ref: '#/components/schemas/Escalation' }] }
+        decision: { type: object, nullable: true }
+        refund: { nullable: true, allOf: [{ $ref: '#/components/schemas/Refund' }] }
+        notification: { nullable: true, allOf: [{ $ref: '#/components/schemas/Notification' }] }
+        auditTrail: { type: array, items: { type: object } }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        closedAt: { type: string, format: date-time, nullable: true }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details:
+              type: array
+              items:
+                type: object
+                properties:
+                  field: { type: string }
+                  message: { type: string }
