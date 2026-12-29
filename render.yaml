@@ -6,7 +6,8 @@ services:
     runtime: node
     region: singapore
     plan: free
-    buildCommand: cd backend && npm ci --omit=dev
+    # The dashboard build needs its dev dependencies, which Render would otherwise skip.
+    buildCommand: npm ci --prefix dashboard --include=dev && npm run build --prefix dashboard && npm ci --prefix backend --omit=dev
     startCommand: cd backend && npm run migrate && npm start
     healthCheckPath: /health
     envVars:
