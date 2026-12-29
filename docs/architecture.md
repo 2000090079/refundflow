@@ -98,29 +98,21 @@ Prompt instructions alone cannot guarantee this, so the backend enforces it:
 | `createCase` | `POST /cases` | Chat |
 | `getCaseStatus` | `GET /cases/{id}/status` | Chat, with matching email |
 | `listCases` | `GET /cases` | Staff |
+| `getCase` | `GET /cases/{id}` | Staff |
 | `updateCase` | `PATCH /cases/{id}` | Staff; records decisions |
+| `login` | `POST /auth/login` | Anyone; limited to 10 attempts per 15 minutes |
 
 `GET /cases/{id}/status` is added to the original endpoint list so the "Check refund status" action never exposes the full case. The chat asks for the order email as well as the ID, because an order ID alone is easy to guess.
 
-Orchestrate's import rules shape the spec: OpenAPI **3.0** (not 3.1), exactly one fixed server URL, JSON in and out, and an `operationId` and description on every endpoint. Synchronous tools time out at 40 seconds.
+Orchestrate's import rules shape the spec: OpenAPI **3.0** (not 3.1), exactly one fixed server URL, JSON in and out, and an `operationId` and description on every endpoint. Synchronous tools time out at 40 seconds. The backend serves a separate spec for each caller, holding only its own skills: `/openapi/orchestrate.json` and `/openapi/assistant.json`.
 
 `notifyCustomer` stores the message and shows it on the demo page. It sends no real email.
 
-## Draft policy rules
+## Policy rules
 
-Proposed for approval; they become `policy.md` and structured rules in Phase 1. Rules run in this order, and the first match decides.
+The rules are written in [policy.md](../policy.md) and stored as data in `backend/src/policy/rules.json`. They run in order and the first match decides. A missing reason or item condition returns "needs information" instead of a guess.
 
-| Rule | Condition | Result |
-|---|---|---|
-| R1 | Order not found, not delivered, or already refunded | Not eligible |
-| R2 | Final-sale item, unless damaged or wrong item | Not eligible |
-| R3 | Damaged or wrong item, reported more than 30 days after delivery | Not eligible |
-| R4 | Any other reason, reported more than 14 days after delivery | Not eligible |
-| R5 | Changed mind, and the item is used or opened | Not eligible |
-| R6 | Passes R1 to R5, and amount is over ₹5,000 | Eligible, manager must approve |
-| R7 | Passes R1 to R5, and amount is ₹5,000 or less | Eligible, agent can approve |
-
-A missing reason or item condition returns "needs information" instead of a guess.
+A refund needs both the rules and a person: nobody, including a manager, can approve a case the rules refuse.
 
 ## watsonx.ai details
 
@@ -175,7 +167,8 @@ The README will state which mode the live demo and video use, and which services
 | Assistant cannot be created | Check the catalogue now; fall back as above |
 | Orchestrate trial lasts 30 days | Start it only when Phases 1 and 2 work, and do Phases 3 and 4 inside the window. Save screenshots, exports and video |
 | IBM's cloud cannot reach `localhost` | Deploy the backend at the end of Phase 1 instead of waiting for Phase 7 |
-| Free hosting can sleep when idle and exceed the 40-second tool timeout | Wake the service before demos; confirm current hosting terms before choosing |
+| Render's free service sleeps after 15 idle minutes and takes about a minute to wake, longer than the 40-second tool timeout | Wake it before demos, or use a paid plan while recording |
+| Render deletes free databases about 30 days after creation, plus a 14-day grace period | Host PostgreSQL on Neon's free plan instead |
 | Free tier: 300,000 tokens a month, 2 requests a second | Queue requests, cache evaluation responses, log token use |
 | Orchestrate's command-line kit needs Python 3.11 | Use the web interface for import. If it cannot do the import, installing the kit is your decision; no Python enters the repo |
 | Assistant or Orchestrate cannot take photo uploads | Upload on the demo page and link the photo to the case |
@@ -189,4 +182,5 @@ Checked 29 December 2026.
 - [Orchestrate installation](https://developer.watson-orchestrate.ibm.com/getting_started/installing.md)
 - [watsonx.ai models](https://www.ibm.com/docs/en/SSYOK8/wsj/analyze-data/fm-models.html) and [model lifecycle](https://www.ibm.com/docs/en/SSYOK8/wsj/analyze-data/fm-model-lifecycle.html)
 - [watsonx.ai Runtime plans](https://www.ibm.com/docs/en/SSYOK8/wsj/getting-started/wml-plans.html)
+- [Render free plan](https://render.com/docs/free) and [Neon free plan](https://neon.com/faqs/free-plan-limits-and-quotas)
 - [What's new in watsonx](https://www.ibm.com/docs/en/watsonx/saas?topic=watsonx-whats-new)

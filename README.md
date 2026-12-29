@@ -8,13 +8,45 @@ A small e-commerce company handles refund requests by hand. RefundFlow is design
 
 ## Status
 
-Design stage. Nothing described in the design documents is running yet.
+| Phase | State |
+|---|---|
+| 0. Design | Done |
+| 1. Backend API, policy rules, approval gate | Done, runs locally; not deployed yet |
+| 2. watsonx.ai | Not started |
+| 3. watsonx Assistant | Not started |
+| 4. watsonx Orchestrate | Not started |
+| 5. Agent Assist dashboard | Not started |
+| 6. Evaluation | Not started |
+
+No IBM service is connected yet.
+
+## Run it locally
+
+You need Node.js 24.9 or later and Docker.
+
+1. Copy `.env.example` to `.env`. Fill in the two API keys, `SESSION_SECRET` and the two demo passwords. The IBM values can stay empty for now.
+2. Start the database, install, seed and run:
+
+```bash
+docker compose up -d --wait
+cd backend
+npm install
+npm run seed
+npm start
+```
+
+The API runs at http://localhost:3000, with its spec at `/openapi.json`. Sign in as `agent` or `manager` with the passwords you chose.
+
+Order dates are set relative to the day you seed, so they age. To start again with fresh dates, deleting all data: `ALLOW_DB_RESET=true npm run seed -- --reset`.
+
+Run the tests with `npm test`. They need the database running and use a separate `refundflow_test` database.
 
 ## Design
 
 - [Process maps](docs/process-maps.md): how refunds work today and how they will work
 - [Architecture](docs/architecture.md): which IBM service does what, safety controls, and fallbacks
 - [IBM Cloud setup](docs/ibm-setup.md): accounts, plans and environment variables
+- [Refund policy](policy.md): the rules the backend applies
 
 ## Principles
 
