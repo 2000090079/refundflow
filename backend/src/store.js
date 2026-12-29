@@ -6,7 +6,7 @@ const ORDER_COLUMNS = `id, customer_name AS "customerName", item_name AS "itemNa
 const CASE_COLUMNS = `id, customer_email AS "customerEmail", customer_message AS "message",
   order_id AS "orderId", reason, item_condition AS "itemCondition",
   requested_action AS "requestedAction", status,
-  policy_result AS "policyResult", draft_reply AS "draftReply",
+  policy_result AS "policyResult", draft_reply AS "draftReply", question, question_at AS "questionAt",
   created_at AS "createdAt", updated_at AS "updatedAt", closed_at AS "closedAt"`;
 
 const one = async (db, sql, params) => (await db.query(sql, params)).rows[0] ?? null;
@@ -30,7 +30,7 @@ const getRules = async (db) =>
 const getDecision = (db, caseId) =>
   one(
     db,
-    `SELECT d.action, d.reply, d.reply_edited AS "replyEdited", d.note, d.created_at AS "createdAt",
+    `SELECT d.action, d.reply, d.reply_edited AS "replyEdited", d.note, d.handling_seconds AS "handlingSeconds", d.created_at AS "createdAt",
             s.username AS "decidedBy", s.role AS "decidedByRole"
      FROM decisions d JOIN staff_users s ON s.id = d.staff_id WHERE d.case_id = $1`,
     [caseId],

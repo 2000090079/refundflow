@@ -14,6 +14,8 @@ const { HttpError, notFound } = require('./errors');
 const { createPipeline } = require('./ai/pipeline');
 const { getPhoto } = require('./photos');
 const { publicRoutes } = require('./public');
+const { dashboardRoutes } = require('./dashboard');
+const { getMetrics } = require('./metrics');
 
 // Paths only: query strings can hold an email address, and bodies hold messages.
 function requestLog(log) {
@@ -70,6 +72,7 @@ function createApp({ pool, config, model = null, log = (entry) => console.log(JS
   app.get('/openapi/orchestrate.json', (_req, res) => res.json(buildSpec(config.PUBLIC_BASE_URL, 'orchestrate')));
   app.get('/openapi/assistant.json', (_req, res) => res.json(buildSpec(config.PUBLIC_BASE_URL, 'assistant')));
 
+  app.use(dashboardRoutes(config, config.DASHBOARD_FOLDER));
   app.use(publicRoutes({ pool, config, pipeline, limiter, limits }));
 
   app.get('/policy', only('assistant', 'staff'), async (_req, res) => {
@@ -147,6 +150,18 @@ function createApp({ pool, config, model = null, log = (entry) => console.log(JS
     const { id } = schemas.caseParams.parse(req.params);
     await pipeline.writeDraft(id);
     res.json(await cases.getCaseDetail(pool, id));
+  });
+
+  app.post('/cases/:id/question', only('staff'), async (req, res) => {
+    const { id } = schemas.caseParams.parse(req.params);
+    res.json(await cases.askCustomer(pool, req.actor, id, schemas.question.parse(req.body)));
+  });
+
+  app.get('/metrics', only('staff'), async (_req, res) => {
+    res.json({
+      ...(await getMetrics(pool)),
+      services: { model: model?.model ?? null, customerChat: config.CUSTOMER_CHAT_MODE },
+    });
   });
 
   app.post('/escalations', only('orchestrator', 'staff'), async (req, res) => {

@@ -155,7 +155,7 @@ paths:
     get:
       operationId: listCases
       summary: List cases
-      description: Lists cases, oldest first, without the customer's message.
+      description: Lists cases without the customer's message.
       tags: [staff]
       security: [{ staffSession: [] }]
       parameters:
@@ -171,7 +171,8 @@ paths:
                 type: object
                 required: [total, cases]
                 properties:
-                  total: { type: integer }
+                  total: { type: integer, description: Cases with the requested status }
+                  counts: { type: object, description: Number of cases for each status, additionalProperties: { type: integer } }
                   cases: { type: array, items: { $ref: '#/components/schemas/CaseSummary' } }
         '400': { $ref: '#/components/responses/Error' }
         '401': { $ref: '#/components/responses/Error' }
@@ -251,6 +252,44 @@ paths:
         '404': { $ref: '#/components/responses/Error' }
         '409': { $ref: '#/components/responses/Error' }
         '503': { $ref: '#/components/responses/Error' }
+  /cases/{id}/question:
+    post:
+      operationId: askCustomer
+      summary: Ask the customer for details
+      description: Shows a question to the customer when they check their case. The case stays open.
+      tags: [staff]
+      security: [{ staffSession: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/CaseIdInPath' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message]
+              properties:
+                message: { type: string, maxLength: 2000 }
+      responses:
+        '200':
+          description: The updated case
+          content: { application/json: { schema: { $ref: '#/components/schemas/Case' } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /metrics:
+    get:
+      operationId: getMetrics
+      summary: Get the dashboard metrics
+      description: Returns cases handled, handling time, what people did with the model's suggestions, and escalations.
+      tags: [staff]
+      security: [{ staffSession: [] }]
+      responses:
+        '200':
+          description: Totals since the demo was set up
+          content: { application/json: { schema: { $ref: '#/components/schemas/Metrics' } } }
+        '401': { $ref: '#/components/responses/Error' }
   /cases/{id}/photos/{photoId}:
     get:
       operationId: getCasePhoto
@@ -306,7 +345,8 @@ paths:
                 properties:
                   id: { $ref: '#/components/schemas/CaseId' }
                   status: { type: string, enum: [received, under_review, closed] }
-                  reply: { type: string, nullable: true }
+                  reply: { type: string, nullable: true, description: 'Our reply, or a question if we need more details' }
+                  needsReply: { type: boolean, description: True when we are waiting for the customer's answer }
                   createdAt: { type: string, format: date-time }
         '400': { $ref: '#/components/responses/Error' }
         '401': { $ref: '#/components/responses/Error' }
@@ -481,6 +521,7 @@ components:
             action: { type: string, enum: [approve, reject] }
             reply: { type: string, maxLength: 5000, description: The exact text the customer will see }
             note: { type: string, maxLength: 1000, description: Internal note }
+            handlingSeconds: { type: integer, minimum: 0, maximum: 86400, description: Time the case was open on screen }
     CaseSummary:
       type: object
       required: [id, orderId, reason, status, policyOutcome, requiredApprover, recommendation, createdAt]
@@ -489,6 +530,9 @@ components:
         orderId: { type: string, nullable: true }
         reason: { $ref: '#/components/schemas/Reason' }
         status: { $ref: '#/components/schemas/CaseStatus' }
+        itemName: { type: string, nullable: true }
+        amountInr: { type: integer, nullable: true }
+        waitingForCustomer: { type: boolean }
         policyOutcome: { type: string, nullable: true }
         requiredApprover: { type: string, nullable: true }
         recommendation: { $ref: '#/components/schemas/Recommendation' }
@@ -522,6 +566,8 @@ components:
         policyResult: { nullable: true, allOf: [{ $ref: '#/components/schemas/PolicyResult' }] }
         recommendation: { $ref: '#/components/schemas/Recommendation' }
         draftReply: { type: string, nullable: true }
+        question: { type: string, nullable: true, description: A question the customer has not answered yet }
+        questionAt: { type: string, format: date-time, nullable: true }
         order: { nullable: true, allOf: [{ $ref: '#/components/schemas/Order' }] }
         escalation: { nullable: true, allOf: [{ $ref: '#/components/schemas/Escalation' }] }
         decision: { type: object, nullable: true }
@@ -534,6 +580,36 @@ components:
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
         closedAt: { type: string, format: date-time, nullable: true }
+    SuggestionCounts:
+      type: object
+      required: [accepted, edited, rejected]
+      properties:
+        accepted: { type: integer }
+        edited: { type: integer }
+        rejected: { type: integer }
+    Metrics:
+      type: object
+      required: [received, handled, approved, rejected, escalations, refundedInr, timedCases, averageHandlingSeconds, averageWaitSeconds, suggestions, services]
+      properties:
+        received: { type: integer }
+        handled: { type: integer, description: Cases with a final decision }
+        approved: { type: integer }
+        rejected: { type: integer }
+        escalations: { type: integer }
+        refundedInr: { type: integer }
+        timedCases: { type: integer, description: Decided cases that have a measured handling time }
+        averageHandlingSeconds: { type: integer, nullable: true }
+        averageWaitSeconds: { type: integer, nullable: true, description: From request to decision }
+        suggestions:
+          type: object
+          properties:
+            fields: { $ref: '#/components/schemas/SuggestionCounts' }
+            drafts: { $ref: '#/components/schemas/SuggestionCounts' }
+        services:
+          type: object
+          properties:
+            model: { type: string, nullable: true }
+            customerChat: { type: string }
     Error:
       type: object
       required: [error]

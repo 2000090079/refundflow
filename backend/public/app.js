@@ -64,12 +64,23 @@ function setUpForms() {
 
   onSubmit($('status-form'), statusMessage, async () => {
     statusResult.replaceChildren();
+    $('details-form').hidden = true;
     const found = await postJson('/public/status', { caseId: $('status-case').value, email: $('status-email').value });
     const box = document.createElement('div');
     box.className = 'result';
     box.append(line(PROGRESS[found.status]));
+    if (found.needsReply) box.append(line('We need a little more information:'));
     if (found.reply) box.append(line(found.reply, 'reply'));
+    $('details-form').hidden = !found.needsReply;
     statusResult.replaceChildren(box);
+  });
+
+  onSubmit($('details-form'), $('details-message'), async () => {
+    const caseId = $('status-case').value.trim();
+    await postJson(`/public/cases/${encodeURIComponent(caseId)}/details`, { email: $('status-email').value, message: $('details').value });
+    $('details-form').reset();
+    $('details-form').hidden = true;
+    statusResult.replaceChildren(line('Thank you. We have added this to your request.', 'result'));
   });
 
   onSubmit($('photo-form'), $('photo-message'), async () => {

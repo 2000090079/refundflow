@@ -112,16 +112,23 @@ async function getCaseDetail(db, id) {
 }
 
 async function listCases(db, { status, limit, offset }) {
+  // Open cases oldest first, so nobody waits longest unseen; closed ones newest first.
   const { rows } = await db.query(
-    `SELECT id, order_id AS "orderId", reason, status, policy_result AS "policyResult",
-            created_at AS "createdAt", count(*) OVER ()::int AS total
-     FROM cases WHERE $1::text IS NULL OR status = $1
-     ORDER BY created_at, id LIMIT $2 OFFSET $3`,
+    `SELECT c.id, c.order_id AS "orderId", c.reason, c.status, c.policy_result AS "policyResult",
+            c.created_at AS "createdAt", c.question IS NOT NULL AS "waitingForCustomer",
+            o.item_name AS "itemName", o.amount_inr AS "amountInr"
+     FROM cases c LEFT JOIN orders o ON o.id = c.order_id AND lower(o.customer_email) = lower(c.customer_email)
+     WHERE $1::text IS NULL OR c.status = $1
+     ORDER BY c.closed_at DESC NULLS FIRST, c.created_at, c.id LIMIT $2 OFFSET $3`,
     [status ?? null, limit, offset],
   );
+  const { counts } = await store.one(
+    db, "SELECT coalesce(jsonb_object_agg(status, n), '{}') AS counts FROM (SELECT status, count(*) AS n FROM cases GROUP BY status) s",
+  );
   return {
-    total: rows[0]?.total ?? 0,
-    cases: rows.map(({ total, policyResult, ...c }) => ({
+    total: status ? counts[status] ?? 0 : Object.values(counts).reduce((sum, n) => sum + n, 0),
+    counts,
+    cases: rows.map(({ policyResult, ...c }) => ({
       ...c,
       policyOutcome: policyResult?.outcome ?? null,
       requiredApprover: policyResult?.requiredApprover ?? null,
@@ -138,8 +145,35 @@ async function getCustomerStatus(db, id, email) {
     new: 'received', awaiting_approval: 'under_review', escalated: 'under_review', decided: 'under_review', closed: 'closed',
   };
   const notification = await store.getNotification(db, id);
-  return { id, status: labels[found.status], reply: notification?.message ?? null, createdAt: found.createdAt };
+  const question = isOpen(found) ? found.question : null;
+  return {
+    id, status: labels[found.status], reply: notification?.message ?? question, needsReply: question !== null, createdAt: found.createdAt,
+  };
 }
+
+const askCustomer = (pool, actor, id, { message }) =>
+  inTransaction(pool, async (db) => {
+    const { policyResult } = await lockOpenCase(db, id);
+    if (policyResult?.outcome !== 'needs_information') throw conflict('nothing_missing', 'This case has everything the policy check needs');
+    await db.query('UPDATE cases SET question = $2, question_at = now(), updated_at = now() WHERE id = $1', [id, message]);
+    await store.audit(db, actor, 'customer_asked', id, { messageLength: message.length });
+    return getCaseDetail(db, id);
+  });
+
+// Only while a question is waiting, so a case cannot be added to endlessly.
+const addDetails = (pool, actor, id, { email, message }) =>
+  inTransaction(pool, async (db) => {
+    const found = await store.lockCase(db, id);
+    if (!found || found.customerEmail !== email) throw notFound('Case');
+    if (!isOpen(found) || !found.question) throw conflict('no_question', 'We are not waiting for details on this case');
+    await db.query(
+      `UPDATE cases SET customer_message = customer_message || E'\\n\\nAdded later: ' || $2,
+              question = NULL, question_at = NULL, draft_reply = NULL, updated_at = now() WHERE id = $1`,
+      [id, message],
+    );
+    await store.audit(db, actor, 'details_added', id, { messageLength: message.length });
+    return { id };
+  });
 
 const updateCase = (pool, actor, id, { decision, ...edits }) =>
   inTransaction(pool, async (db) => {
@@ -166,19 +200,23 @@ const updateCase = (pool, actor, id, { decision, ...edits }) =>
     return getCaseDetail(db, id);
   });
 
-async function decide(db, actor, caseRow, policy, { action, reply, note }) {
+async function decide(db, actor, caseRow, policy, { action, reply, note, handlingSeconds }) {
   const needsManager = policy.requiredApprover === 'manager' || caseRow.status === 'escalated';
   if (needsManager && actor.role !== 'manager') throw forbidden('A manager must decide this case');
   if (action === 'approve' && policy.outcome !== 'eligible') {
     throw conflict('policy_not_met', 'The policy check does not allow a refund for this case');
   }
-  const replyEdited = caseRow.draftReply == null ? null : reply !== caseRow.draftReply;
+  // The draft was written for the policy result, so it cannot also explain a rejection the rules did not call for.
+  if (action === 'reject' && policy.outcome !== 'not_eligible' && reply === caseRow.draftReply?.trim()) {
+    throw conflict('reply_does_not_fit', 'Change the reply first: the draft does not tell the customer the request was declined');
+  }
+  const replyEdited = caseRow.draftReply == null ? null : reply !== caseRow.draftReply.trim();
   await db.query(
-    `INSERT INTO decisions (case_id, staff_id, action, reply, reply_edited, note, policy_result)
-     VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-    [caseRow.id, actor.staffId, action, reply, replyEdited, note ?? null, policy],
+    `INSERT INTO decisions (case_id, staff_id, action, reply, reply_edited, note, policy_result, handling_seconds)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+    [caseRow.id, actor.staffId, action, reply, replyEdited, note ?? null, policy, handlingSeconds ?? null],
   );
-  await db.query("UPDATE cases SET status = 'decided', updated_at = now() WHERE id = $1", [caseRow.id]);
+  await db.query("UPDATE cases SET status = 'decided', question = NULL, question_at = NULL, updated_at = now() WHERE id = $1", [caseRow.id]);
   await store.audit(db, actor, 'decision_recorded', caseRow.id, {
     action, role: actor.role, rule: policy.decidingRule?.id ?? null, replyEdited,
   });
@@ -241,5 +279,5 @@ module.exports = {
   checkDailyLimit,
   isOpen, savePolicy, lockOpenCase,
   checkCasePolicy, createCase, getCaseDetail, listCases, getCustomerStatus,
-  updateCase, escalate, createRefund, notifyCustomer,
+  updateCase, askCustomer, addDetails, escalate, createRefund, notifyCustomer,
 };

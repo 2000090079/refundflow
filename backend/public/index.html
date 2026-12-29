@@ -65,6 +65,14 @@
           <div class="actions"><button type="submit">Check progress</button></div>
         </form>
         <div id="status-result" role="status"></div>
+        <form id="details-form" hidden>
+          <div class="field">
+            <label for="details">Your answer</label>
+            <textarea id="details" rows="3" required minlength="2" maxlength="1000"></textarea>
+          </div>
+          <div class="actions"><button type="submit">Send answer</button></div>
+          <p class="message" id="details-message" role="alert"></p>
+        </form>
       </section>
 
       <section aria-labelledby="photo-title">

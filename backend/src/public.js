@@ -73,6 +73,13 @@ function publicRoutes({ pool, config, pipeline, limiter, limits }) {
     res.json(await cases.getCustomerStatus(pool, caseId, email));
   });
 
+  router.post('/public/cases/:id/details', submitLimit, async (req, res) => {
+    const { id } = schemas.caseParams.parse(req.params);
+    const added = await cases.addDetails(pool, PAGE, id, schemas.publicDetails.parse(req.body));
+    pipeline.start(id);
+    res.status(201).json(added);
+  });
+
   router.post(
     '/public/cases/:id/photos',
     submitLimit,
