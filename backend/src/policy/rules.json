@@ -1,0 +1,61 @@
+[
+  {
+    "id": "R1",
+    "text": "The order must exist for this customer, be delivered, and not already be refunded.",
+    "conditions": { "any": [
+      { "fact": "orderFound", "op": "eq", "value": false },
+      { "fact": "orderStatus", "op": "ne", "value": "delivered" }
+    ] },
+    "outcome": "not_eligible"
+  },
+  {
+    "id": "R2",
+    "text": "Final-sale items cannot be refunded unless they arrived damaged or are the wrong item.",
+    "conditions": { "all": [
+      { "fact": "finalSale", "op": "eq", "value": true },
+      { "fact": "reason", "op": "notIn", "value": ["damaged", "wrong_item"] }
+    ] },
+    "outcome": "not_eligible"
+  },
+  {
+    "id": "R3",
+    "text": "Damaged or wrong items must be reported within 30 days of delivery.",
+    "conditions": { "all": [
+      { "fact": "reason", "op": "in", "value": ["damaged", "wrong_item"] },
+      { "fact": "daysSinceDelivery", "op": "gt", "value": 30 }
+    ] },
+    "outcome": "not_eligible"
+  },
+  {
+    "id": "R4",
+    "text": "For any other reason, the request must be made within 14 days of delivery.",
+    "conditions": { "all": [
+      { "fact": "reason", "op": "notIn", "value": ["damaged", "wrong_item"] },
+      { "fact": "daysSinceDelivery", "op": "gt", "value": 14 }
+    ] },
+    "outcome": "not_eligible"
+  },
+  {
+    "id": "R5",
+    "text": "If the customer changed their mind, the item must be unopened and unused.",
+    "conditions": { "all": [
+      { "fact": "reason", "op": "eq", "value": "changed_mind" },
+      { "fact": "itemCondition", "op": "ne", "value": "unopened" }
+    ] },
+    "outcome": "not_eligible"
+  },
+  {
+    "id": "R6",
+    "text": "Eligible refunds over ₹5,000 must be approved by a manager.",
+    "conditions": { "all": [{ "fact": "amountInr", "op": "gt", "value": 5000 }] },
+    "outcome": "eligible",
+    "approver": "manager"
+  },
+  {
+    "id": "R7",
+    "text": "Eligible refunds of ₹5,000 or less can be approved by a support agent.",
+    "conditions": { "all": [] },
+    "outcome": "eligible",
+    "approver": "agent"
+  }
+]
