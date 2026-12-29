@@ -62,16 +62,15 @@ const createCase = (pool, actor, input) =>
   inTransaction(pool, async (db) => {
     const created = await store.one(
       db,
-      `INSERT INTO cases (customer_email, customer_message, order_id, reason, item_condition, requested_action, photo_urls)
-       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id, status, created_at AS "createdAt"`,
+      `INSERT INTO cases (customer_email, customer_message, order_id, reason, item_condition, requested_action)
+       VALUES ($1, $2, $3, $4, $5, $6) RETURNING id, status, created_at AS "createdAt"`,
       [
         input.customerEmail, input.message, input.orderId ?? null, input.reason ?? null,
-        input.itemCondition ?? null, input.requestedAction ?? null, JSON.stringify(input.photoUrls),
+        input.itemCondition ?? null, input.requestedAction ?? null,
       ],
     );
     await store.audit(db, actor, 'case_created', created.id, {
       messageLength: input.message.length,
-      photos: input.photoUrls.length,
     });
     return created;
   });
@@ -85,6 +84,7 @@ async function getCaseDetail(db, id) {
     ...found,
     recommendation: recommend(found.policyResult),
     order,
+    photos: await store.getPhotoList(db, id),
     escalation: await store.getEscalation(db, id),
     decision: await store.getDecision(db, id),
     refund: await store.getRefund(db, id),

@@ -13,12 +13,12 @@ A small e-commerce company handles refund requests by hand. RefundFlow is design
 | 0. Design | Done |
 | 1. Backend API, policy rules, approval gate | Done, [live](https://refundflow-watsonx-api.onrender.com/health) |
 | 2. watsonx.ai (Granite): extraction, classification, drafts | Done |
-| 3. watsonx Assistant | Not started |
+| 3. Customer chat | [Demo page](https://refundflow-watsonx-api.onrender.com) built; Orchestrate agent written but not yet connected |
 | 4. watsonx Orchestrate | Not started |
 | 5. Agent Assist dashboard | Not started |
 | 6. Evaluation | Not started |
 
-IBM services connected so far: watsonx.ai. IBM offers this account no usable watsonx Assistant plan, so the customer chat will be a watsonx Orchestrate agent.
+IBM services connected so far: watsonx.ai. IBM offers this account no usable watsonx Assistant plan, so the customer chat is designed as a watsonx Orchestrate agent. Until it is connected, the demo page uses a plain form.
 
 ## Run it locally
 
@@ -35,7 +35,7 @@ npm run seed
 npm start
 ```
 
-The API runs at http://localhost:3000, with its spec at `/openapi.json`. Sign in as `agent` or `manager` with the passwords you chose.
+The customer page is at http://localhost:3000, with the API spec at `/openapi.json`. Sign in as `agent` or `manager` with the passwords you chose.
 
 Order dates are set relative to the day you seed, so they age. To start again with fresh dates, deleting all data: `ALLOW_DB_RESET=true npm run seed -- --reset`.
 
@@ -47,6 +47,7 @@ Run the tests with `npm test`. They need the database running and use a separate
 
 - [Process maps](docs/process-maps.md): how refunds work today and how they will work
 - [Architecture](docs/architecture.md): which IBM service does what, safety controls, and fallbacks
+- [Customer chat](docs/customer-chat.md): the demo page and the Orchestrate agent
 - [Cloud setup](docs/setup.md): hosting the backend and database
 - [IBM Cloud setup](docs/ibm-setup.md): accounts, plans and environment variables
 - [Refund policy](policy.md): the rules the backend applies

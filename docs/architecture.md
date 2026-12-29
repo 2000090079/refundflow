@@ -6,7 +6,7 @@
 
 ```mermaid
 flowchart LR
-    Customer([Customer]) --> Chat[Customer demo page<br/>watsonx Assistant web chat]
+    Customer([Customer]) --> Chat[Customer demo page<br/>embedded Orchestrate agent]
     Staff([Support agent<br/>and manager]) --> Dash[Agent Assist dashboard<br/>React]
 
     subgraph IBM[IBM watsonx]
@@ -24,7 +24,7 @@ flowchart LR
 
     DB[(PostgreSQL)]
 
-    Chat -- custom extension --> API
+    Chat -- imported tools --> API
     WXO -- imported skills --> API
     Dash --> API
     API -- extract, classify, draft --> WXAI
@@ -38,7 +38,7 @@ flowchart LR
 
 | Part | Role | What it must not do |
 |---|---|---|
-| **watsonx Assistant** (User Assist) | Customer chat: collects the request, answers policy questions, shows case status | Promise or decide a refund |
+| **Customer chat agent** in watsonx Orchestrate (User Assist) | Customer chat: collects the request, answers policy questions, shows case status | Promise or decide a refund |
 | **watsonx.ai with Granite** | Extracts fields, classifies the reason, drafts replies | Decide eligibility |
 | **watsonx Orchestrate** | Refund Ops Agent: calls the skills in order and hands the prepared case to a person | Approve a case |
 | **Agent Assist dashboard** (React) | Shows the case, extracted data, policy result, recommendation and draft; records the decision | Hide the deciding rule |
@@ -51,7 +51,7 @@ flowchart LR
 ```mermaid
 sequenceDiagram
     actor C as Customer
-    participant W as Assistant chat
+    participant W as Customer chat
     participant B as Backend
     participant G as Granite
     participant O as Orchestrate agent
@@ -129,7 +129,7 @@ A refund needs both the rules and a person: nobody, including a manager, can app
 
 ## Data and privacy
 
-Tables: `orders`, `cases`, `policy_rules`, `ai_suggestions`, `decisions`, `refunds`, `escalations`, `notifications`, `audit_log`, `staff_users`.
+Tables: `orders`, `cases`, `case_photos`, `policy_rules`, `ai_suggestions`, `decisions`, `refunds`, `escalations`, `notifications`, `audit_log`, `staff_users`.
 
 - `audit_log` is append-only and stores who acted, what happened, when, and the prompt version.
 - Application logs hold case IDs and message lengths, never the message text.
@@ -154,11 +154,11 @@ IBM's release notes of 20 September 2026 say creating new watsonx Assistant inst
 
 | Order | Mode | Used when |
 |---|---|---|
-| 1 | `assistant` | Your account can create a watsonx Assistant instance |
-| 2 | `orchestrate_chat` | It cannot; an Orchestrate agent is embedded as the web chat instead |
-| 3 | `local` | Neither is available; a simple chat form backed by Granite |
+| 1 | `assistant` | An account can create a watsonx Assistant instance. Not built, because this one cannot |
+| 2 | `orchestrate_chat` | An Orchestrate agent is embedded as the web chat instead |
+| 3 | `local` | Neither is available; a plain form, with Granite reading the request after it is sent |
 
-In modes 2 and 3 there may be no Assistant JSON to export. `/watsonx-assistant` would then hold the agent definition or a note explaining why it is empty.
+There is therefore no Assistant JSON to export. `/watsonx-assistant` holds a note explaining why, and the agent definition is in `/watsonx-orchestrate`.
 
 ### Honesty rule
 

@@ -11,12 +11,13 @@ const config = {
   ASSISTANT_API_KEY: keys.assistant,
   SESSION_SECRET: 's'.repeat(32),
   TRUST_PROXY: 0,
+  CUSTOMER_CHAT_MODE: 'local',
 };
 
-async function startApp(limits = { api: 10_000, login: 100 }, model = null) {
+async function startApp(limits = { api: 10_000, login: 100, submit: 100, lookup: 100, daily: 1000 }, model = null, overrides = {}) {
   const pool = createPool(process.env.TEST_DATABASE_URL);
   const logs = [];
-  const app = createApp({ pool, config, limits, model, log: (entry) => logs.push(entry) });
+  const app = createApp({ pool, config: { ...config, ...overrides }, limits, model, log: (entry) => logs.push(entry) });
 
   const as = (header, value) => (method, path, body) => {
     const call = request(app)[method](path).set(header, value);

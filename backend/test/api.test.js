@@ -211,7 +211,6 @@ describe('cases', () => {
     ['bad email', { customerEmail: 'nope', message: 'x' }],
     ['unknown reason', { customerEmail: 'a@example.com', message: 'x', reason: 'because' }],
     ['unknown field', { customerEmail: 'a@example.com', message: 'x', status: 'closed' }],
-    ['unsafe photo link', { customerEmail: 'a@example.com', message: 'x', photoUrls: ['javascript:alert(1)'] }],
   ])('rejects a new case with %s', async (_name, body) => {
     expect(code(await t.assistant('post', '/cases', body))).toEqual([400, 'invalid_request']);
   });

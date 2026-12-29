@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RefundFlow demo store: returns and refunds</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <p class="notice">Fictional demo. The shop, orders and customers are invented, and no real money moves. Please don't enter real personal details.</p>
+
+  <header>
+    <p class="brand">RefundFlow demo store</p>
+    <h1>Returns and refunds</h1>
+    <p class="lead">Tell us what went wrong. A person on our team reviews every request.</p>
+  </header>
+
+  <main>
+    <section id="request" aria-labelledby="request-title">
+      <h2 id="request-title">Request a refund</h2>
+
+      <form id="case-form" hidden>
+        <div class="field">
+          <label for="email">Email used for the order</label>
+          <input id="email" name="email" type="email" autocomplete="off" required maxlength="200">
+        </div>
+        <div class="field">
+          <label for="order">Order ID <span class="hint">optional, looks like RF-1024</span></label>
+          <input id="order" name="order" autocomplete="off" pattern="\s*[Rr][Ff]-[0-9]{4}\s*" title="RF- followed by 4 digits">
+        </div>
+        <div class="field">
+          <label for="message">What happened?</label>
+          <textarea id="message" name="message" rows="5" required minlength="10" maxlength="2000"></textarea>
+          <p class="hint">Mention the item's condition now: unopened, opened, used or damaged.</p>
+        </div>
+        <div class="actions">
+          <button type="submit">Send request</button>
+          <button type="button" class="quiet" id="sample">Fill in an example</button>
+        </div>
+        <p class="message" id="case-message" role="alert"></p>
+      </form>
+
+      <div id="chat" hidden>
+        <div id="root"></div>
+        <p class="message" id="chat-message" role="alert"></p>
+      </div>
+      <noscript>This page needs JavaScript.</noscript>
+    </section>
+
+    <div class="side">
+      <section aria-labelledby="status-title">
+        <h2 id="status-title">Check a request</h2>
+        <form id="status-form">
+          <div class="field">
+            <label for="status-case">Case ID</label>
+            <input id="status-case" autocomplete="off" required placeholder="CASE-1001" pattern="\s*[Cc][Aa][Ss][Ee]-[0-9]{1,9}\s*" title="CASE- followed by numbers">
+          </div>
+          <div class="field">
+            <label for="status-email">Email used for the request</label>
+            <input id="status-email" type="email" autocomplete="off" required maxlength="200">
+          </div>
+          <div class="actions"><button type="submit">Check progress</button></div>
+        </form>
+        <div id="status-result" role="status"></div>
+      </section>
+
+      <section aria-labelledby="photo-title">
+        <h2 id="photo-title">Add a photo</h2>
+        <p class="hint">Uses the case ID and email above. Up to 3 photos, 2 MB each.</p>
+        <form id="photo-form">
+          <div class="field">
+            <label for="photo">JPEG, PNG or WebP image</label>
+            <input id="photo" type="file" accept="image/jpeg,image/png,image/webp" required>
+          </div>
+          <div class="actions"><button type="submit" class="quiet">Upload photo</button></div>
+          <p class="message" id="photo-message" role="status"></p>
+        </form>
+      </section>
+    </div>
+
+    <section class="wide" aria-labelledby="policy-title">
+      <h2 id="policy-title">Our refund policy</h2>
+      <ul id="policy"></ul>
+    </section>
+  </main>
+</body>
+</html>

@@ -12,6 +12,8 @@ const { buildFacts, evaluatePolicy } = require('./policy/engine');
 const { hashPassword, verifyPassword } = require('./passwords');
 const { HttpError, notFound } = require('./errors');
 const { createPipeline } = require('./ai/pipeline');
+const { getPhoto } = require('./photos');
+const { publicRoutes } = require('./public');
 
 // Paths only: query strings can hold an email address, and bodies hold messages.
 function requestLog(log) {
@@ -68,6 +70,12 @@ function createApp({ pool, config, model = null, log = (entry) => console.log(JS
   app.get('/openapi/orchestrate.json', (_req, res) => res.json(buildSpec(config.PUBLIC_BASE_URL, 'orchestrate')));
   app.get('/openapi/assistant.json', (_req, res) => res.json(buildSpec(config.PUBLIC_BASE_URL, 'assistant')));
 
+  app.use(publicRoutes({ pool, config, pipeline, limiter, limits }));
+
+  app.get('/policy', only('assistant', 'staff'), async (_req, res) => {
+    res.json({ rules: (await store.getRules(pool)).map((r) => r.text) });
+  });
+
   app.post('/auth/login', limiter(15 * 60_000, limits.login ?? 10), async (req, res) => {
     const { username, password } = schemas.login.parse(req.body);
     const user = await store.one(pool, 'SELECT * FROM staff_users WHERE username = $1', [username]);
@@ -114,6 +122,12 @@ function createApp({ pool, config, model = null, log = (entry) => console.log(JS
   app.get('/cases/:id/status', only('assistant'), async (req, res) => {
     const { id } = schemas.caseParams.parse(req.params);
     res.json(await cases.getCustomerStatus(pool, id, schemas.statusQuery.parse(req.query).email));
+  });
+
+  app.get('/cases/:id/photos/:photoId', only('staff'), async (req, res) => {
+    const { id, photoId } = schemas.photoParams.parse(req.params);
+    const photo = await getPhoto(pool, id, photoId);
+    res.set('Cache-Control', 'private, no-store').type(photo.contentType).send(photo.data);
   });
 
   app.patch('/cases/:id', only('staff'), async (req, res) => {

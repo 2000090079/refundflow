@@ -5,7 +5,7 @@ const ORDER_COLUMNS = `id, customer_name AS "customerName", item_name AS "itemNa
 
 const CASE_COLUMNS = `id, customer_email AS "customerEmail", customer_message AS "message",
   order_id AS "orderId", reason, item_condition AS "itemCondition",
-  requested_action AS "requestedAction", photo_urls AS "photoUrls", status,
+  requested_action AS "requestedAction", status,
   policy_result AS "policyResult", draft_reply AS "draftReply",
   created_at AS "createdAt", updated_at AS "updatedAt", closed_at AS "closedAt"`;
 
@@ -46,6 +46,15 @@ const getRefund = (db, caseId) =>
 
 const getEscalation = (db, caseId) =>
   one(db, 'SELECT case_id AS "caseId", reason, created_at AS "createdAt" FROM escalations WHERE case_id = $1', [caseId]);
+
+const getPhotoList = async (db, caseId) =>
+  (
+    await db.query(
+      `SELECT id, content_type AS "contentType", octet_length(data) AS bytes, created_at AS "createdAt"
+       FROM case_photos WHERE case_id = $1 ORDER BY id`,
+      [caseId],
+    )
+  ).rows;
 
 const getNotification = (db, caseId) =>
   one(db, 'SELECT case_id AS "caseId", message, created_at AS "createdAt" FROM notifications WHERE case_id = $1', [caseId]);
@@ -90,6 +99,6 @@ const getAuditTrail = async (db, caseId) =>
 
 module.exports = {
   one, getOrder, lockOrder, getCustomerOrder, getCase, lockCase, getRules,
-  getDecision, getRefund, getEscalation, getNotification, audit, getAuditTrail,
+  getDecision, getRefund, getEscalation, getPhotoList, getNotification, audit, getAuditTrail,
   saveSuggestion, getSuggestions,
 };

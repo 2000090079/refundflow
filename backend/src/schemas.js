@@ -25,6 +25,7 @@ module.exports = {
   caseRef,
   orderParams: z.object({ id: orderId }),
   caseParams: z.object({ id: caseId }),
+  photoParams: z.object({ id: caseId, photoId: z.coerce.number().int().min(1).max(2 ** 31 - 1) }),
   statusQuery: z.object({ email }),
 
   login: z.strictObject({ username: z.string().min(1).max(100), password: z.string().min(1).max(200) }),
@@ -46,8 +47,15 @@ module.exports = {
     customerEmail: email,
     message: z.string().trim().min(1).max(5000),
     ...z.object(caseFields).partial().shape,
-    photoUrls: z.array(z.url({ protocol: /^https$/ }).max(1000)).max(5).default([]),
   }),
+
+  // The demo page sends only what the customer typed; the rest is worked out later.
+  publicCase: z.strictObject({
+    customerEmail: email,
+    message: z.string().trim().min(10, 'please describe the problem').max(2000),
+    orderId: orderId.nullable().optional(),
+  }),
+  publicStatus: z.strictObject({ caseId, email }),
 
   listCases: z.object({
     status: z.enum(STATUSES).optional(),

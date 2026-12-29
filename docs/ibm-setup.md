@@ -41,15 +41,7 @@ If only paid plans appear, stop there. The design has a fallback.
 
 ## 3. Customer chat
 
-Only if step 1 worked. The values come from the web chat embed snippet. They are visible in the browser by design, so they are not secrets.
-
-| Variable | Value |
-|---|---|
-| `CUSTOMER_CHAT_MODE` | `assistant`, `orchestrate_chat` or `local` |
-| `WATSONX_ASSISTANT_INTEGRATION_ID` | From the embed snippet |
-| `WATSONX_ASSISTANT_REGION` | From the embed snippet |
-| `WATSONX_ASSISTANT_SERVICE_INSTANCE_ID` | From the embed snippet |
-| `ASSISTANT_API_KEY` | A random key you generate; also entered in the custom extension |
+The steps and variables are in [Customer chat](customer-chat.md).
 
 ## 4. watsonx Orchestrate
 

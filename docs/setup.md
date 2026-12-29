@@ -63,7 +63,8 @@ Set an uptime monitor to request `/health` every 5 to 10 minutes. That path neve
 | `GET /orders/RF-1001` without a key | 401 |
 | `GET /orders/RF-1001` with the orchestrator key | 200 |
 | `GET /openapi/orchestrate.json` | The five skills for Orchestrate |
-| `GET /openapi/assistant.json` | The two chat actions |
+| `GET /openapi/assistant.json` | The three customer chat tools |
+| `GET /` | The customer demo page |
 
 ## If a secret is exposed
 

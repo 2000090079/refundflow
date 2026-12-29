@@ -8,6 +8,7 @@ COPY backend/openapi.yaml ./
 COPY backend/db ./db
 COPY backend/scripts ./scripts
 COPY backend/src ./src
+COPY backend/public ./public
 COPY prompts /app/prompts
 USER node
 EXPOSE 3000

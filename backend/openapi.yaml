@@ -127,7 +127,10 @@ paths:
     post:
       operationId: createCase
       summary: Create a refund case
-      description: Opens a case from a customer's message. It does not approve anything.
+      description: >-
+        Opens a case from a customer's message and returns the case ID. It does not approve anything.
+        Send the customer's own words as the message. Leave out reason, itemCondition and requestedAction
+        unless the customer chose them, because they are worked out from the message.
       tags: [assistant, staff]
       security: [{ apiKey: [] }, { staffSession: [] }]
       requestBody:
@@ -248,6 +251,40 @@ paths:
         '404': { $ref: '#/components/responses/Error' }
         '409': { $ref: '#/components/responses/Error' }
         '503': { $ref: '#/components/responses/Error' }
+  /cases/{id}/photos/{photoId}:
+    get:
+      operationId: getCasePhoto
+      summary: View a photo
+      description: Returns one photo the customer added to a case.
+      tags: [staff]
+      security: [{ staffSession: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/CaseIdInPath' }
+        - { name: photoId, in: path, required: true, description: Photo ID from the case, schema: { type: integer } }
+      responses:
+        '200':
+          description: The image
+          content: { image/*: { schema: { type: string, format: binary } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /policy:
+    get:
+      operationId: getRefundPolicy
+      summary: Get the refund policy
+      description: Returns the refund policy rules in plain English. Use it to answer any question about refunds or returns.
+      tags: [assistant, staff]
+      security: [{ apiKey: [] }, { staffSession: [] }]
+      responses:
+        '200':
+          description: The policy, in the order the rules are checked
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [rules]
+                properties:
+                  rules: { type: array, items: { type: string } }
+        '401': { $ref: '#/components/responses/Error' }
   /cases/{id}/status:
     get:
       operationId: getCaseStatus
@@ -426,7 +463,6 @@ components:
         reason: { $ref: '#/components/schemas/Reason' }
         itemCondition: { $ref: '#/components/schemas/ItemCondition' }
         requestedAction: { $ref: '#/components/schemas/RequestedAction' }
-        photoUrls: { type: array, maxItems: 5, items: { type: string, format: uri }, description: HTTPS links to photos }
     CaseUpdate:
       type: object
       properties:
@@ -469,7 +505,15 @@ components:
         reason: { $ref: '#/components/schemas/Reason' }
         itemCondition: { $ref: '#/components/schemas/ItemCondition' }
         requestedAction: { $ref: '#/components/schemas/RequestedAction' }
-        photoUrls: { type: array, items: { type: string } }
+        photos:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: integer }
+              contentType: { type: string }
+              bytes: { type: integer }
+              createdAt: { type: string, format: date-time }
         status: { $ref: '#/components/schemas/CaseStatus' }
         policyResult: { nullable: true, allOf: [{ $ref: '#/components/schemas/PolicyResult' }] }
         recommendation: { $ref: '#/components/schemas/Recommendation' }
