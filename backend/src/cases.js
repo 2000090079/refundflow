@@ -55,8 +55,14 @@ async function savePolicy(db, actor, caseRow) {
   return policy;
 }
 
+// Adds the order ID so the caller can look the order up, but only when the
+// order belongs to this customer.
 const checkCasePolicy = (pool, actor, caseId) =>
-  inTransaction(pool, async (db) => savePolicy(db, actor, await lockOpenCase(db, caseId)));
+  inTransaction(pool, async (db) => {
+    const found = await lockOpenCase(db, caseId);
+    const policy = await savePolicy(db, actor, found);
+    return { ...policy, orderId: policy.facts.orderFound ? found.orderId : null };
+  });
 
 // Each case uses model tokens from a shared free allowance, so customers using
 // the form and the chat count towards the same limit.

@@ -431,6 +431,10 @@ components:
         requiredApprover: { type: string, enum: [agent, manager] }
         missingFields: { type: array, items: { type: string } }
         facts: { type: object, description: The facts the rules were applied to }
+        orderId:
+          type: string
+          nullable: true
+          description: Only when checking a case. Null if the order does not exist or belongs to someone else
     Refund:
       type: object
       required: [caseId, orderId, amountInr, createdAt]

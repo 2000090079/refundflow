@@ -65,7 +65,7 @@ describe('orders and policy', () => {
   test("another customer's order counts as not found", async () => {
     const id = await t.openCase('RF-1002', { customerEmail: 'someone.else@example.com' });
     const res = await t.orchestrator('post', '/policy/check', { caseId: id });
-    expect(res.body).toMatchObject({ outcome: 'not_eligible', decidingRule: { id: 'R1' } });
+    expect(res.body).toMatchObject({ outcome: 'not_eligible', decidingRule: { id: 'R1' }, orderId: null });
     expect((await t.agent('get', `/cases/${id}`)).body.order).toBeNull();
   });
 
@@ -90,7 +90,7 @@ describe('human approval gate', () => {
   test('an approved case runs to the end, once', async () => {
     const id = await t.openCase('RF-1024');
     const { body: policy } = await t.orchestrator('post', '/policy/check', { caseId: id });
-    expect(policy).toMatchObject({ outcome: 'eligible', requiredApprover: 'agent' });
+    expect(policy).toMatchObject({ outcome: 'eligible', requiredApprover: 'agent', orderId: 'RF-1024' });
     expect((await t.agent('patch', `/cases/${id}`, approve)).body).toMatchObject({
       status: 'decided', decision: { action: 'approve', decidedBy: 'agent', replyEdited: null },
     });
