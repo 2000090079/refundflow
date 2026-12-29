@@ -117,7 +117,7 @@ A refund needs both the rules and a person: nobody, including a manager, can app
 ## watsonx.ai details
 
 - **Model:** `ibm/granite-4-h-small`, the only Granite chat model IBM currently lists as pay-per-token. Older Granite 3 instruct models were withdrawn from that tier in February 2026, so the model ID stays in configuration.
-- **Region:** Dallas or Frankfurt. The model was not in the Mumbai, Tokyo or Toronto catalogues when checked.
+- **Region:** Frankfurt. The model was not in the Mumbai, Tokyo or Toronto catalogues when checked.
 - **API:** the chat endpoint. The older text generation endpoint is scheduled for removal in March 2027.
 - **Confidence:** the model's own confidence is unreliable, and IBM no longer returns token probabilities for shared models. The dashboard shows high, medium or low from checks in code: does the value appear in the message, does the order exist, did the first response pass validation?
 - **Languages:** Hindi and Telugu are not on IBM's supported list for this model. Mixed-language tests will report whatever accuracy they show.
@@ -146,7 +146,7 @@ The local loop builds its tool list from the same OpenAPI file, calls the same e
 
 ### Customer chat: `CUSTOMER_CHAT_MODE`
 
-IBM's release notes of 20 September 2026 say creating new watsonx Assistant instances is "now limited" and point new users to Orchestrate. They do not say who can still create one, so there are three options, in order:
+IBM's release notes of 20 September 2026 say creating new watsonx Assistant instances is "now limited" and point new users to Orchestrate. They do not say who can still create one. This project's account is offered only an enterprise plan, so option 2 is the one in use:
 
 | Order | Mode | Used when |
 |---|---|---|

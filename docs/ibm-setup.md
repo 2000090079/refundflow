@@ -22,9 +22,11 @@ Open the catalogue link while signed in and note:
 
 If only paid plans appear, stop there. The design has a fallback.
 
+**Result, 29 December 2026:** this account is offered only the enterprise plan, so the customer chat will use an Orchestrate agent instead (`CUSTOMER_CHAT_MODE=orchestrate_chat`).
+
 ## 2. watsonx.ai
 
-1. Choose **Dallas** (or Frankfurt) as the region. Granite 4 was not available in Mumbai.
+1. Choose **Frankfurt** as the region. Granite 4 was not available in Mumbai, and creating the Runtime service in Dallas failed.
 2. Create a project. If asked for storage, choose a free Cloud Object Storage plan.
 3. In the project, open **Manage > Services & integrations** and associate the watsonx.ai Runtime instance.
 4. Copy the project ID from **Manage > General**.
@@ -34,7 +36,7 @@ If only paid plans appear, stop there. The design has a fallback.
 |---|---|
 | `WATSONX_API_KEY` | Your IBM Cloud API key |
 | `WATSONX_PROJECT_ID` | Your project ID |
-| `WATSONX_URL` | `https://us-south.ml.cloud.ibm.com` for Dallas |
+| `WATSONX_URL` | `https://eu-de.ml.cloud.ibm.com` for Frankfurt |
 | `WATSONX_MODEL_ID` | `ibm/granite-4-h-small` |
 
 ## 3. Customer chat

@@ -6,7 +6,7 @@ How the RefundFlow backend is hosted, and how to rebuild it. Secrets live only i
 |---|---|---|---|
 | Backend | Render web service `refundflow-watsonx-api` | Free | Singapore |
 | Database | Neon PostgreSQL project `refundflow` | Free | AWS Singapore |
-| Model | IBM watsonx.ai | Lite | Dallas (`us-south`). Not set up yet |
+| Model | IBM watsonx.ai project `refundflow` | Lite | Frankfurt (`eu-de`) |
 
 Live API: https://refundflow-watsonx-api.onrender.com
 
@@ -69,6 +69,22 @@ Set an uptime monitor to request `/health` every 5 to 10 minutes. That path neve
 
 Replace it straight away in both `.env` and Render. For the database, reset the role's password in the Neon console.
 
-## IBM services
+## IBM watsonx.ai
 
-See [IBM Cloud setup](ibm-setup.md).
+Frankfurt is used because creating the Runtime service in Dallas failed repeatedly with an IBM server error (29 December 2026). Runtime, Studio and the project must be in the same region.
+
+```bash
+ibmcloud login --sso -r eu-de
+ibmcloud target -g Default
+ibmcloud resource service-instance-create refundflow-runtime pm-20 lite eu-de
+ibmcloud resource service-instance-create refundflow-studio data-science-experience free-v1 eu-de
+ibmcloud resource service-instance-create refundflow-storage cloud-object-storage lite global -d lite-global-deployment-iam
+```
+
+Then:
+
+1. Sign in once at [watsonx in Frankfurt](https://eu-de.dataplatform.cloud.ibm.com/wx/home?context=wx). This creates the profile that projects need.
+2. Create a project named `refundflow` with `refundflow-storage`, and associate `refundflow-runtime` under **Manage > Services & integrations**.
+3. Create an API key named `refundflow-dev`, and set `WATSONX_API_KEY`, `WATSONX_PROJECT_ID` and `WATSONX_URL` in `.env`.
+
+More detail on accounts and later phases is in [IBM Cloud setup](ibm-setup.md).
