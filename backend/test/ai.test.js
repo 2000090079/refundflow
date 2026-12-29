@@ -245,6 +245,21 @@ describe('case pipeline', () => {
     expect(c.draftReply).toContain('₹21,999');
   });
 
+  test('cases missed during a restart are picked up once', async () => {
+    const plain = await startApp();
+    const id = await plain.openCase('RF-1044', { reason: null });
+    await plain.stop();
+    Object.assign(model.answers, { extraction: extraction(), classification: { category: 'damaged' }, draft: goodReply });
+    const read = async () => (await t.agent('get', `/cases/${id}`)).body;
+    await t.app.locals.pipeline.recover();
+    await t.app.locals.pipeline.idle();
+    expect(await read()).toMatchObject({ status: 'awaiting_approval', reason: 'damaged' });
+    const events = (await read()).auditTrail.length;
+    await t.app.locals.pipeline.recover();
+    await t.app.locals.pipeline.idle();
+    expect((await read()).auditTrail).toHaveLength(events);
+  });
+
   test('staff can redraft after a correction, but not after a decision', async () => {
     const c = await run({ extraction: extraction(), classification: { category: 'other' }, draft: goodReply },
       'RF-1043', { orderId: 'RF-1043' });

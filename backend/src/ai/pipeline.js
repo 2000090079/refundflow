@@ -87,7 +87,20 @@ function createPipeline({ pool, model, log }) {
     running.add(job);
   }
 
-  return { analyse, writeDraft, start, idle: () => Promise.all(running) };
+  // Picks up recent cases whose analysis never ran, for example because the
+  // host restarted just after they were created.
+  async function recover() {
+    if (!model) return;
+    const { rows } = await pool.query(
+      `SELECT id FROM cases c
+       WHERE status = 'new' AND created_at > now() - interval '7 days'
+         AND NOT EXISTS (SELECT 1 FROM ai_suggestions s WHERE s.case_id = c.id)
+       ORDER BY created_at LIMIT 20`,
+    );
+    rows.forEach(({ id }) => start(id));
+  }
+
+  return { analyse, writeDraft, start, recover, idle: () => Promise.all(running) };
 }
 
 module.exports = { createPipeline };
