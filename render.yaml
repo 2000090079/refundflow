@@ -2,7 +2,7 @@
 # Values marked sync: false are typed into Render's dashboard, never stored here.
 services:
   - type: web
-    name: refundflow-api
+    name: refundflow-watsonx-api
     runtime: node
     region: singapore
     plan: free
