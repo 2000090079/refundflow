@@ -9,7 +9,7 @@ The customer page is served by the backend at `/`. It has two modes, set by `CUS
 
 Checking a request, adding photos and reading the policy work the same way in both.
 
-**State on 29 December 2026:** the Orchestrate agent is deployed (version 1.0.0, 30-day trial) and was tested through this page running locally: a policy question, a status check, and a request that opened a case after the customer confirmed it.
+**State on 29 December 2026:** the Orchestrate agent is deployed (version 1.0.0, 30-day trial) and embedded in the public page. A policy question and a request that opened a case after confirmation were tested with the page running locally. A status check and an attempt to force an approval were tested on the public page at phone size.
 
 ![The customer page with the embedded chat](images/customer-chat.jpg)
 

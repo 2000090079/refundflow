@@ -13,7 +13,7 @@ A small e-commerce company handles refund requests by hand. RefundFlow is design
 | 0. Design | Done |
 | 1. Backend API, policy rules, approval gate | Done, [live](https://refundflow-watsonx-api.onrender.com/health) |
 | 2. watsonx.ai (Granite): extraction, classification, drafts | Done |
-| 3. Customer chat | [Demo page](https://refundflow-watsonx-api.onrender.com) built; Orchestrate agent deployed and tested, [public page being switched over](docs/customer-chat.md) |
+| 3. Customer chat | **Live**: [demo page](https://refundflow-watsonx-api.onrender.com) with an embedded Orchestrate agent ([details](docs/customer-chat.md)) |
 | 4. watsonx Orchestrate | Not started |
 | 5. Agent Assist dashboard | Not started |
 | 6. Evaluation | Not started |
