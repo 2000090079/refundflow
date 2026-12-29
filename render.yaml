@@ -1,0 +1,15 @@
+# Render blueprint for the API. The database is hosted separately (see README).
+services:
+  - type: web
+    name: refundflow-api
+    runtime: docker
+    rootDir: backend
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - { key: TRUST_PROXY, value: "1" }
+      - { key: DATABASE_URL, sync: false }
+      - { key: PUBLIC_BASE_URL, sync: false }
+      - { key: ORCHESTRATOR_API_KEY, generateValue: true }
+      - { key: ASSISTANT_API_KEY, generateValue: true }
+      - { key: SESSION_SECRET, generateValue: true }
